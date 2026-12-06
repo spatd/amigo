@@ -1,0 +1,10 @@
+export type SkillMedia = { illustration: string; explanation: string; video?: string; narration?: string };
+export type SkillStep = { id: string; title: string; instruction: string; action: string; media: SkillMedia; hint: string; alternatives: string[] };
+export type SkillDefinition = { id: string; title: string; category: string; objective: string; prerequisites: string[]; safetyNotes: string[]; steps: SkillStep[]; reflectionChoices: string[] };
+export type SkillProgress = { skillId: string; outing: string; stepsVisited: string[]; stepsCompleted: string[]; stepsSkipped: string[]; stepsRevisited: string[]; supportByStep: Record<string, number>; helpRequests: number; reflection?: string; retry: boolean; startedAt: string; completedAt?: string };
+export type SkillHistory = { version: 1; attempts: SkillProgress[] };
+export type ParentObservation = { id: string; skillId: string; context: string; tried: string; usefulSupport: string; note: string; createdAt: string };
+export type LearningPreferences = { pictures: boolean; shortInstructions: boolean; audioExplanations: boolean; videoDemonstrations: boolean; oneStepAtATime: boolean; previewWholeSequence: boolean; repeatInstructions: boolean; extraTime: boolean };
+export type AccessibilityPreferences = { textSize: "standard" | "large"; instructionDensity: "concise" | "detailed"; reducedMotion: boolean; sound: "off" | "controls"; highContrast: boolean };
+export type ObservedLearningPatterns = { visualHintRequests: number; stepVisits: Record<string, number>; supportChoices: Record<string, number>; updatedAt?: string };
+export type AdaptiveLearningProfile = { version: 1; explicit: LearningPreferences; accessibility: AccessibilityPreferences; observed: ObservedLearningPatterns; updatedAt: string };

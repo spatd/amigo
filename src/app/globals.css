@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #183334;
+  --muted: #617574;
+  --paper: #fbf8f0;
+  --mint: #dff3e9;
+  --teal: #167f78;
+  --coral: #f47f67;
+  --sun: #f5c85d;
+  --line: #e6e8de;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; color: var(--ink); background: var(--paper); font-family: Arial, Helvetica, sans-serif; }
+a { color: inherit; text-decoration: none; }
+button, a { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 3px solid var(--coral); outline-offset: 3px; }
+::selection { background: #bce9d7; color: var(--ink); }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* AMIGO Kids visual language */
+:root {
+  --kids-cream: #fffaf0;
+  --kids-teal: #167f78;
+  --kids-teal-deep: #183b3a;
+  --kids-mint: #dff3e9;
+  --kids-yellow: #f5c85d;
+  --kids-coral: #f47f67;
+  --kids-ink: #183334;
+  --kids-muted: #617574;
+  --kids-radius: 30px;
+  --kids-shadow: 0 14px 34px rgba(34, 69, 59, .09), 0 2px 6px rgba(34, 69, 59, .045);
+}
+
+.ami {
+  position: relative;
+  display: block;
+  flex: 0 0 auto;
+  aspect-ratio: 1;
+  isolation: isolate;
+  overflow: visible;
+  perspective: 800px;
+}
+.ami-demo-indicator { position:absolute; z-index:8; right:2%; bottom:4%; border-radius:999px; background:rgba(255,255,255,.78); padding:.22rem .42rem; color:#52786d; font-size:7px; font-weight:800; letter-spacing:.08em; opacity:.78; }
+.ami-companion { box-shadow: 0 16px 34px rgba(34,69,59,.07), inset 0 1px 0 rgba(255,255,255,.75); }
+.ami-stage-orbit { box-shadow: inset 0 1px 0 rgba(255,255,255,.4); }
+.ami-stage-listening::after { content:""; position:absolute; z-index:1; bottom:8%; left:50%; width:min(76%,310px); aspect-ratio:1; transform:translateX(-50%); border:2px solid rgba(22,127,120,.24); border-radius:50%; }
+.ami-speech-bubble::before { content:""; position:absolute; inset:0; border-radius:inherit; background:linear-gradient(135deg,rgba(255,255,255,.6),transparent 55%); pointer-events:none; }
+.ami-state-greeting .ami-arm-right { animation:ami-wave 1.3s ease-in-out 2; transform-origin:15% 70%; }
+.ami-state-idle .ami-creature { animation:ami-breathe 3.8s ease-in-out infinite,ami-float 5.2s ease-in-out infinite; }
+.ami-state-idle .ami-eye { animation:ami-blink 5.2s ease-in-out infinite; }
+.ami-state-listening .ami-creature { animation:ami-listen 1.7s ease-in-out infinite; transform-origin:50% 100%; }
+.ami-state-thinking .ami-antenna-back { animation:ami-antenna-wiggle 1.1s ease-in-out infinite; }
+.ami-state-curious .ami-creature { animation:ami-curious 1.6s ease-in-out infinite; transform-origin:50% 75%; }
+.ami-state-happy .ami-mouth,.ami-state-speaking .ami-mouth { animation:ami-speak .42s ease-in-out infinite alternate; }
+.ami-state-supportive .ami-creature { animation:ami-supportive 3s ease-in-out infinite; }
+.ami-state-happy .ami-creature { animation:ami-happy .72s ease-in-out 2; }
+.ami-state-proud .ami-creature { animation:ami-celebrate .78s cubic-bezier(.2,.8,.25,1.2) 2; }
+.ami-state-excited .ami-creature { animation:ami-celebrate .72s cubic-bezier(.2,.8,.25,1.2) 3; }
+.ami-ground-shadow {
+  position: absolute;
+  left: 15%; right: 13%; bottom: 5%; height: 10%;
+  border-radius: 50%; background: rgba(37, 105, 93, .23);
+  filter: blur(9px); transform: scaleX(.86);
+  animation: ami-shadow 4.4s ease-in-out infinite;
+}
+.ami-creature {
+  position: absolute;
+  inset: 3% 4% 8%;
+  transform-style: preserve-3d;
+  animation: ami-float 4.4s ease-in-out infinite;
+  filter: drop-shadow(0 13px 11px rgba(31, 94, 84, .14));
+}
+.ami-body {
+  position: absolute;
+  z-index: 2;
+  inset: 20% 13% 12%;
+  overflow: hidden;
+  border: 1px solid rgba(8, 105, 103, .38);
+  border-radius: 48% 48% 44% 45% / 40% 42% 53% 52%;
+  background:
+    radial-gradient(ellipse at 31% 20%, rgba(224,255,246,.95) 0, rgba(165,245,224,.56) 12%, transparent 36%),
+    radial-gradient(ellipse at 72% 68%, rgba(8,112,120,.32), transparent 49%),
+    linear-gradient(148deg, #6be2cf 3%, #36c7b8 38%, #13969a 78%, #087c88 100%);
+  box-shadow: inset 5px 7px 12px rgba(235,255,248,.57), inset -12px -16px 18px rgba(4,94,105,.35), inset 0 -2px 1px rgba(255,255,255,.32), 0 10px 14px rgba(9,102,104,.22);
+  transform: rotateY(-7deg) rotateX(3deg);
+}
+.ami-body::before {
+  content: ""; position: absolute; inset: 3% 9% auto 16%; height: 15%; border-radius: 50%;
+  background: linear-gradient(90deg, transparent, rgba(244,255,248,.58), transparent); filter: blur(5px); transform: rotate(-8deg);
+}
+.ami-body::after {
+  content: ""; position: absolute; inset: auto -6% -11% 31%; height: 39%; border-radius: 50%;
+  background: rgba(7,106,119,.1); filter: blur(14px);
+}
+.ami-back-shade { position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 9px 0 12px rgba(0,95,103,.11), inset -5px 0 12px rgba(225,255,245,.16); }
+.ami-light-patch { position: absolute; top: 11%; left: 8%; width: 34%; height: 24%; border-radius: 50%; background: rgba(238,255,248,.39); filter: blur(10px); transform: rotate(-36deg); }
+.ami-body-glint { position: absolute; z-index: 1; top: 15%; left: 19%; width: 16%; height: 3%; border-radius: 50%; background: rgba(255,255,255,.82); filter: blur(2px); transform: rotate(-48deg); }
+.ami-belly {
+  position: absolute; z-index: 2; left: 21%; right: 19%; bottom: 7%; height: 36%;
+  border-radius: 49% 47% 48% 46% / 53% 51% 42% 43%;
+  background: radial-gradient(ellipse at 36% 14%, #f1fff4, #c7f7e6 48%, #8edfcf 100%);
+  box-shadow: inset 0 4px 7px rgba(255,255,255,.88), inset -5px -7px 9px rgba(47,157,147,.19), 0 3px 7px rgba(0,105,107,.15);
+}
+.ami-face { position: absolute; z-index: 3; inset: 27% 10% 25%; }
+.ami-eye {
+  position: absolute; top: 13%; width: 24%; height: 35%; display: grid; place-items: center;
+  border-radius: 52% 48% 48% 52%; background: linear-gradient(150deg, #fff 0%, #fff 56%, #d8ece5 100%);
+  box-shadow: inset 0 2px 3px rgba(255,255,255,.95), inset 0 -3px 5px rgba(26,79,78,.16), 0 3px 4px rgba(8,91,93,.25);
+}
+.ami-eye-left { left: 19%; transform: rotate(-5deg); }
+.ami-eye-right { right: 17%; top: 10%; width: 23%; height: 36%; transform: rotate(4deg); }
+.ami-pupil { position: relative; width: 55%; height: 66%; border-radius: 50%; background: radial-gradient(circle at 39% 33%, #284b4a, #102c31 76%); box-shadow: inset 1px 2px 2px rgba(3,26,30,.5); }
+.ami-pupil i { position: absolute; top: 12%; left: 21%; width: 27%; height: 25%; border-radius: 50%; background: white; box-shadow: 0 0 4px white; }
+.ami-brow { position: absolute; z-index: 2; top: 1%; width: 18%; height: 5%; border-top: 2px solid rgba(15,93,91,.6); border-radius: 50%; opacity: 0; }
+.ami-brow-left { left: 21%; transform: rotate(-8deg); }.ami-brow-right { right: 18%; top: -4%; transform: rotate(9deg); }
+.ami-mood-curious .ami-brow { opacity: .9; }
+.ami-mood-curious .ami-brow-right { top: -9%; }
+.ami-mood-excited .ami-eye { height: 39%; }
+.ami-cheek { position: absolute; top: 52%; width: 15%; height: 9%; border-radius: 50%; background: radial-gradient(ellipse, rgba(255,177,157,.83), rgba(255,177,157,0)); filter: blur(1px); }
+.ami-cheek-left { left: 8%; }.ami-cheek-right { right: 7%; }
+.ami-mouth { position: absolute; left: 42%; top: 52%; width: 17%; height: 10%; border-bottom: 3px solid #155d5c; border-radius: 0 0 50% 50%; transform: rotate(2deg); }
+.ami-mood-curious .ami-mouth { top: 57%; width: 9%; height: 7%; left: 47%; border: 2.5px solid #155d5c; border-radius: 50%; background: rgba(255,245,218,.35); }
+.ami-mood-excited .ami-mouth,.ami-mood-proud .ami-mouth { height: 13%; border-bottom-width: 4px; }
+.ami-chest-star { position: absolute; z-index: 4; left: 47%; bottom: 16%; color: #f4bd43; font-size: 12%; text-shadow: 0 1px 1px rgba(130,93,21,.23); }
+.ami-arm { position: absolute; z-index: 1; top: 52%; width: 23%; height: 18%; border-radius: 55% 50% 55% 50%; background: linear-gradient(145deg,#69e0cc 0%,#24b8b0 55%,#118b91 100%); box-shadow: inset 3px 4px 5px rgba(232,255,247,.45), inset -4px -5px 5px rgba(6,105,112,.24), 0 3px 5px rgba(9,103,102,.2); }
+.ami-arm span { position: absolute; top: 25%; width: 30%; height: 24%; border-radius: 50%; background: rgba(231,255,247,.42); filter: blur(2px); }
+.ami-arm-left { left: 2%; transform: rotate(27deg); }.ami-arm-left span { left: 25%; }
+.ami-arm-right { right: 1%; top: 49%; transform: rotate(-29deg); }.ami-arm-right span { right: 24%; }
+.ami-foot { position: absolute; z-index: 1; bottom: 7%; width: 23%; height: 13%; border-radius: 52% 52% 46% 48%; background: linear-gradient(150deg,#f9d979,#edb843 75%,#d99d2d); box-shadow: inset 3px 4px 4px rgba(255,251,218,.8), inset -3px -4px 5px rgba(158,113,25,.18), 0 4px 5px rgba(19,97,88,.18); }
+.ami-foot-left { left: 23%; transform: rotate(8deg); }.ami-foot-right { right: 19%; bottom: 6%; transform: rotate(-8deg); }
+.ami-antenna { position: absolute; z-index: 1; border-radius: 50%; transform-origin: 50% 100%; }
+.ami-antenna::before { content: ""; position: absolute; inset: 9% 33% 17%; border-radius: 50%; background: linear-gradient(90deg,#d8a538,#ffe890 40%,#f4c85b 78%,#d9a63d); box-shadow: 1px 2px 3px rgba(129,98,36,.22); }
+.ami-antenna-tip { position: absolute; z-index: 1; top: 0; left: 17%; width: 55%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 35% 28%,#fff8cc 0,#f8dc7e 36%,#ebba49 78%,#d39c34); box-shadow: inset 1px 2px 2px rgba(255,255,255,.9), 0 3px 5px rgba(116,91,44,.2); }
+.ami-antenna-back { top: 2%; left: 63%; width: 20%; height: 28%; transform: rotate(20deg); }
+.ami-antenna-front { top: 5%; left: 23%; width: 20%; height: 25%; transform: rotate(-22deg); }
+.ami-mood-curious .ami-antenna-back { transform: rotate(29deg); }
+.ami-mood-excited .ami-antenna { animation: ami-antenna-wiggle .55s ease-in-out 2; }
+.ami-mood-proud .ami-arm-left { transform: rotate(2deg) translateY(-12%); }.ami-mood-proud .ami-arm-right { transform: rotate(-5deg) translateY(-13%); }
+.ami-celebrate .ami-creature { animation: ami-celebrate .72s cubic-bezier(.2,.8,.25,1.2) 2; }
+
+.kids-surface { border-radius: var(--kids-radius); box-shadow: var(--kids-shadow); transition: transform .2s ease, box-shadow .2s ease; }
+.kids-surface:hover { transform: translateY(-3px); box-shadow: 0 18px 38px rgba(34,69,59,.13), 0 3px 8px rgba(34,69,59,.05); }
+.kids-press { transition: transform .14s ease, filter .18s ease, box-shadow .18s ease; }
+.kids-press:hover { filter: brightness(1.035); }
+.kids-press:active { transform: scale(.97); }
+.kids-page-enter { animation: kids-enter .38s ease both; }
+.coin-spark { animation: coin-spark .55s ease-out both; }
+.adventure-world { position: relative; min-height: 142px; overflow: hidden; border-radius: 22px; display: grid; place-items: center; }
+.adventure-world::before,.adventure-world::after { content: ""; position: absolute; border-radius: 50%; }
+.adventure-world::before { width: 125px; height: 125px; right: 12%; top: 18%; background: rgba(255,255,255,.36); }
+.adventure-world::after { width: 180px; height: 72px; left: -4%; bottom: -33px; background: rgba(255,255,255,.32); box-shadow: 205px -4px 0 2px rgba(255,255,255,.22); }
+.adventure-world-icon { z-index: 1; font-size: 64px; filter: drop-shadow(0 9px 7px rgba(25,63,57,.15)); transition: transform .25s ease; }
+.adventure-card:hover .adventure-world-icon { transform: translateY(-5px) rotate(-4deg) scale(1.06); }
+.adventure-world-everyday { background: linear-gradient(140deg,#ffe7be,#f7cda6); }
+.adventure-world-communication { background: linear-gradient(140deg,#d9f1e8,#b7e8d4); }
+.adventure-world-creativity { background: linear-gradient(140deg,#f6e2da,#f4cabd); }
+.adventure-world-exploration { background: linear-gradient(140deg,#dcedeb,#b7e2dc); }
+.path-journey { border: 1px solid rgba(255,255,255,.82); box-shadow: var(--kids-shadow); }
+.path-peach { background: linear-gradient(135deg,#ffefdc,#fbe4cf); }
+.path-mint { background: linear-gradient(135deg,#e3f4e9,#d5ede0); }
+.path-lavender { background: linear-gradient(135deg,#eee7f8,#e4e3f5); }
+.path-blue { background: linear-gradient(135deg,#e2f0f6,#d9ecee); }
+.path-nodes { position: relative; }
+.path-node { position: relative; }
+.path-node:nth-child(even) { transform: translateY(12px); }
+.path-node.is-done button { border-color: #c8e7d0; }
+@media (max-width: 639px) { .path-node:nth-child(even) { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .path-node:nth-child(even) { transform: none; } }
+.kids-child-nav a { transition: transform .16s ease, background-color .18s ease, color .18s ease; }
+.kids-child-nav a:active { transform: scale(.94); }
+
+@keyframes ami-float { 0%,100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
+@keyframes ami-breathe { 0%,100% { scale:1 1; } 50% { scale:1.012 1.018; } }
+@keyframes ami-blink { 0%,43%,47%,100% { scale:1 1; } 45% { scale:1 .08; } }
+@keyframes ami-listen { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(2px) rotate(-2deg); } }
+@keyframes ami-curious { 0%,100% { transform:rotate(0) translateY(0); } 35% { transform:rotate(3deg) translateY(-2px); } 70% { transform:rotate(-2deg) translateY(0); } }
+@keyframes ami-supportive { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-2px) rotate(-.7deg); } }
+@keyframes ami-happy { 0%,100% { transform:translateY(0) scale(1); } 45% { transform:translateY(-7px) scale(1.025); } }
+@keyframes ami-shadow { 0%,100% { transform: scaleX(.86); opacity:.8; } 50% { transform: scaleX(.68); opacity:.55; } }
+@keyframes ami-antenna-wiggle { 0%,100% { rotate: 0deg; } 35% { rotate: 8deg; } 70% { rotate: -7deg; } }
+@keyframes ami-celebrate { 0%,100% { transform: translateY(0) rotate(0); } 30% { transform: translateY(-13px) rotate(-7deg) scale(1.04); } 65% { transform: translateY(-4px) rotate(7deg) scale(1.03); } }
+@keyframes kids-enter { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
+@keyframes coin-spark { 0% { opacity:0; transform:translateY(8px) scale(.7) rotate(-12deg); } 55% { opacity:1; transform:translateY(-5px) scale(1.18) rotate(8deg); } 100% { opacity:1; transform:translateY(0) scale(1) rotate(0); } }
+@keyframes ami-wave { 0%,100% { transform:rotate(-29deg); } 25%,65% { transform:rotate(-62deg) translateY(-8%); } 45%,85% { transform:rotate(-14deg) translateY(-4%); } }
+@keyframes ami-speak { 0%,100% { transform:scaleY(1); } 45% { transform:scaleY(1.45); } }
+@media (prefers-reduced-motion: reduce) { .ami-creature,.ami-eye,.ami-ground-shadow,.ami-antenna,.ami-celebrate .ami-creature,.kids-page-enter,.coin-spark { animation:none !important; } .kids-surface,.kids-press,.adventure-world-icon { transition:none !important; } }

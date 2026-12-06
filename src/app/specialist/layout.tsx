@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function SpecialistLayout({ children }: { children: React.ReactNode }) { return <div className="min-h-screen bg-[#f3f6f3]"><header className="border-b border-[#dfe7e1] bg-white px-6 py-5"><Link href="/" className="font-bold tracking-tight">AMIGO <span className="ml-2 text-xs font-medium text-[#617574]">SPECIALIST SPACE</span></Link></header><main className="mx-auto max-w-5xl px-5 py-12">{children}</main></div>; }
