@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import type { AmiState } from "@/components/kids/ami-mascot";
 import type { AmiSceneController } from "@/components/ami/ami-scene";
+import type { AmiCue } from "@/components/ami/actions";
 
 export type AmiUtterance = { id: number; text: string };
 
@@ -13,6 +14,8 @@ type Props = {
   talking?: boolean;
   /** Mouth-only speech (voice off): each new id plays the text's syllables. */
   utterance?: AmiUtterance;
+  /** Each new id plays the named move once. */
+  cue?: AmiCue;
   interactive?: boolean;
   onTap?: () => void;
   shadowColor?: string;
@@ -21,7 +24,7 @@ type Props = {
   label?: string;
 };
 
-export function Ami3D({ state = "idle", talking = false, utterance, interactive = false, onTap, shadowColor, headroom = 0, className = "", label = "Ami, a soft mint creature with glowing antennae, hugging a little cloud" }: Props) {
+export function Ami3D({ state = "idle", talking = false, utterance, cue, interactive = false, onTap, shadowColor, headroom = 0, className = "", label = "Ami, a soft mint creature with glowing antennae, hugging a little cloud" }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const ctrl = useRef<AmiSceneController | null>(null);
   const tapRef = useRef(onTap);
@@ -45,6 +48,7 @@ export function Ami3D({ state = "idle", talking = false, utterance, interactive 
   useEffect(() => { ctrl.current?.setState(state); }, [state, status]);
   useEffect(() => { ctrl.current?.setTalking(talking); }, [talking, status]);
   useEffect(() => { if (utterance) ctrl.current?.mouthText(utterance.text); }, [utterance?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (cue) ctrl.current?.play(cue.name); }, [cue?.id, status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return <div className={`relative ${className}`} role="img" aria-label={label}>
     <div ref={host} className={`absolute inset-0 transition-opacity duration-700 ${status === "ready" ? "opacity-100" : "opacity-0"}`} />

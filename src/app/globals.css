@@ -40,6 +40,13 @@
   --kids-shadow: 0 1px 0 rgba(20, 60, 62, .04), 0 14px 32px -14px rgba(20, 60, 62, .18);
 }
 
+:root:lang(ru), :root:lang(kk) {
+  /* Fredoka has no Cyrillic: use rounded Nunito at heavy weights for headings instead */
+  --font-display: var(--font-nunito), "Nunito", ui-rounded, "Segoe UI", system-ui, sans-serif;
+}
+:root:lang(ru) h1, :root:lang(ru) h2, :root:lang(ru) h3, :root:lang(ru) .font-display,
+:root:lang(kk) h1, :root:lang(kk) h2, :root:lang(kk) h3, :root:lang(kk) .font-display { font-weight: 800; letter-spacing: -.02em; }
+
 @theme inline {
   --font-display: var(--font-display);
   --font-sans: var(--font-body);

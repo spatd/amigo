@@ -1,2 +1,15 @@
+"use client";
+
+import Link from "next/link";
 import { Card } from "@/components/ui/card";
-export default function SettingsPage() { return <div><p className="text-xs font-bold uppercase tracking-widest text-[#82918a]">Your preferences</p><h1 className="mt-3 text-3xl font-semibold">Settings</h1><Card className="mt-8 max-w-2xl"><h2 className="font-semibold">Privacy and sharing</h2><p className="mt-2 text-sm leading-6 text-[#617574]">Children’s conversations are not included in parent or specialist views. Specialist access is requested, limited, and revocable. Achievement sharing is specific to each item.</p><a href="/privacy" className="mt-4 inline-block text-sm font-semibold text-[#167f78]">Read privacy model →</a></Card></div>; }
+import { useI18n } from "@/lib/i18n/provider";
+
+export default function SettingsPage() {
+  const { t } = useI18n();
+  return <div><p className="text-sm font-bold text-[#82918a]">{t("pset.eyebrow")}</p><h1 className="mt-1 text-3xl">{t("pset.title")}</h1>
+    <div className="mt-8 grid max-w-3xl gap-4 md:grid-cols-2">
+      <Card><h2 className="text-lg">{t("pset.privacyTitle")}</h2><p className="mt-2 text-sm leading-6 text-[#617574]">{t("pset.privacyBody")}</p><Link href="/privacy" className="mt-4 inline-block text-sm font-semibold text-[var(--teal)]">{t("pset.privacyLink")} →</Link></Card>
+      <Card className="bg-[var(--lilac-wash)]"><h2 className="text-lg">🔈 {t("pset.voiceTitle")}</h2><p className="mt-2 text-sm leading-6 text-[#617574]">{t("pset.voiceBody")}</p><Link href="/voices" className="btn-3d btn-teal mt-4 inline-flex min-h-11 items-center rounded-full px-5 text-sm">{t("pset.voiceLink")}</Link></Card>
+    </div>
+  </div>;
+}

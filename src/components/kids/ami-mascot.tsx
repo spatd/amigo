@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Ami3D, type AmiUtterance } from "@/components/ami/ami-3d";
+import type { AmiCue } from "@/components/ami/actions";
 
 export type AmiMood = "happy" | "curious" | "excited" | "proud" | "supportive";
 export type AmiState = "idle" | "greeting" | "curious" | "listening" | "thinking" | "happy" | "excited" | "proud" | "supportive" | "speaking";
@@ -10,6 +11,7 @@ type AmiMascotProps = {
   state?: AmiState;
   talking?: boolean;
   utterance?: AmiUtterance;
+  cue?: AmiCue;
   interactive?: boolean;
   onTap?: () => void;
   shadowColor?: string;
@@ -23,7 +25,7 @@ type AmiMascotProps = {
  * 3D Ami (animated states, voice-driven mouth); the small size is a still
  * portrait so lists and buttons stay light.
  */
-export function AmiMascot({ size = "medium", className = "", mood = "happy", state = "idle", talking, utterance, interactive, onTap, shadowColor, headroom, assetSrc = "/assets/ami/ami-reference.png", assetAlt }: AmiMascotProps) {
+export function AmiMascot({ size = "medium", className = "", mood = "happy", state = "idle", talking, utterance, cue, interactive, onTap, shadowColor, headroom, assetSrc = "/assets/ami/ami-reference.png", assetAlt }: AmiMascotProps) {
   const label = assetAlt ?? `Ami, a ${state === "idle" ? mood : state} mint friend with glowing antennae`;
   if (size === "small") {
     return <span className={`relative block aspect-square overflow-hidden rounded-[30%] ${className}`}>
@@ -31,5 +33,5 @@ export function AmiMascot({ size = "medium", className = "", mood = "happy", sta
     </span>;
   }
   const sizes = { medium: "w-44", large: "w-64 md:w-80" };
-  return <Ami3D className={`aspect-square ${sizes[size]} ${className}`} state={state} talking={talking} utterance={utterance} interactive={interactive} onTap={onTap} shadowColor={shadowColor} headroom={headroom} label={label} />;
+  return <Ami3D className={`aspect-square ${sizes[size]} ${className}`} state={state} talking={talking} utterance={utterance} cue={cue} interactive={interactive} onTap={onTap} shadowColor={shadowColor} headroom={headroom} label={label} />;
 }

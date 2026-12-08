@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import type { AmiState } from "@/components/kids/ami-mascot";
+import type { AmiAction } from "@/components/ami/actions";
 
 export type AmiSceneOptions = {
   /** Let a drag spin Ami around (springs back on release). */
@@ -20,8 +21,10 @@ export type AmiSceneOptions = {
   onTap?: () => void;
 };
 
+
 export type AmiSceneController = {
   setState: (state: AmiState) => void;
+  play: (action: AmiAction) => void;
   setTalking: (talking: boolean) => void;
   /** Mouth movement without audio, roughly one open per syllable. */
   mouthText: (text: string) => void;
@@ -270,27 +273,39 @@ export function createAmiScene(container: HTMLElement, options: AmiSceneOptions 
   }
 
   /* -------------------------------------------------------------- arms: rebuilt each frame so they bend like plush */
-  const ARM_REST = [[1.0, 2.62, .05], [1.18, 2.3, .55], [1.22, 1.92, .88], [1.0, 1.7, 1.16], [.52, 1.73, 1.3]];
-  const ARM_UP = [[1.0, 2.66, .05], [1.38, 2.8, .32], [1.74, 3.14, .42], [1.88, 3.62, .42], [1.82, 4.1, .38]];
+  // Arm poses as five control points for Ami's left-side arm; the right side mirrors x.
+  const POSES = {
+    rest: [[1.0, 2.62, .05], [1.18, 2.3, .55], [1.22, 1.92, .88], [1.0, 1.7, 1.16], [.52, 1.73, 1.3]],
+    up: [[1.0, 2.66, .05], [1.38, 2.8, .32], [1.74, 3.14, .42], [1.88, 3.62, .42], [1.82, 4.1, .38]],
+    cheer: [[1.0, 2.66, .05], [1.42, 2.95, .25], [1.78, 3.45, .3], [1.95, 3.95, .3], [2.0, 4.4, .28]],
+    clap: [[1.0, 2.62, .05], [1.25, 2.45, .6], [1.08, 2.42, 1.2], [.68, 2.48, 1.55], [.3, 2.52, 1.68]],
+    point: [[1.0, 2.66, .05], [1.42, 2.78, .4], [1.78, 2.9, .72], [2.05, 3.0, 1.0], [2.22, 3.1, 1.28]],
+    chin: [[1.0, 2.62, .05], [1.3, 2.3, .6], [1.25, 2.3, 1.1], [.98, 2.55, 1.35], [.58, 2.78, 1.38]],
+    wide: [[1.0, 2.62, .05], [1.4, 2.55, .35], [1.75, 2.62, .45], [1.98, 2.82, .45], [2.12, 3.06, .42]],
+  } as const;
+  type PoseName = keyof typeof POSES;
+  type ArmCmd = { pose: PoseName; b: number; sway?: number; support?: number };
   const ARM_ARC = [0, .16, .28, .34, .36];
   const ARM_NB = 36, ARM_NC = 14, ARM_RAD = 24;
   const armColor = (t: number, out: Rgb) => { out.copy(C.mint).lerp(C.lavDeep, smoothstep(.5, .93, t)); };
   function makeArm(side: number): Arm {
     const geo = createTubeGeometry(ARM_NB + 1 + ARM_NC, ARM_RAD);
     addMesh(new THREE.Mesh(geo, fuzzMat)).frustumCulled = false;
-    const pts = ARM_REST.map(() => new THREE.Vector3());
+    const pts = POSES.rest.map(([x, y, z]) => new THREE.Vector3(x * side, y, z));
     return { side, geo, pts, curve: new THREE.CatmullRomCurve3(pts, false, "centripetal") };
   }
-  function poseArm(arm: Arm, b: number, sway: number, support = 0) {
+  const _tgt = new THREE.Vector3();
+  function poseArm(arm: Arm, cmd: ArmCmd, dt: number) {
+    const R = POSES.rest, P = POSES[cmd.pose], b = cmd.b, sway = cmd.sway ?? 0, support = cmd.support ?? 0;
     const arcK = Math.sin(Math.PI * clamp(b, 0, 1));
+    const k = 1 - Math.exp(-dt * 16); // smooth toward the target so interrupted moves never snap
     for (let i = 0; i < 5; i++) {
-      const r = ARM_REST[i], u = ARM_UP[i];
-      let x = r[0] + (u[0] - r[0]) * b; let y = r[1] + (u[1] - r[1]) * b; let z = r[2] + (u[2] - r[2]) * b;
+      let x = R[i][0] + (P[i][0] - R[i][0]) * b; let y = R[i][1] + (P[i][1] - R[i][1]) * b; let z = R[i][2] + (P[i][2] - R[i][2]) * b;
       x += arcK * ARM_ARC[i] * .55; z += arcK * ARM_ARC[i];
       if (i === 4) { x += sway * .34; y -= Math.abs(sway) * .06; }
       if (i === 3) x += sway * .13;
       if (i >= 3) { x += support * .1; y += support * .05; }
-      arm.pts[i].set(x * arm.side, y, z);
+      arm.pts[i].lerp(_tgt.set(x * arm.side, y, z), k);
     }
     arm.curve.updateArcLengths();
     writeTube(arm.geo, arm.curve, capsuleSamples(arm.curve.getLength(), .34, .33, ARM_NB, ARM_NC, false, true), armColor);
@@ -493,7 +508,7 @@ export function createAmiScene(container: HTMLElement, options: AmiSceneOptions 
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2);
-    const d = Math.max((5.4 + headroom) / 2 / tv, 4.9 / 2 / (tv * camera.aspect));
+    const d = Math.max((5.4 + headroom) / 2 / tv, 5.3 / 2 / (tv * camera.aspect));
     camera.position.set(0, target.y + .35, d);
     camera.lookAt(target);
     camera.updateProjectionMatrix();
@@ -502,17 +517,25 @@ export function createAmiScene(container: HTMLElement, options: AmiSceneOptions 
 
   /* -------------------------------------------------------------- behaviour */
   let state: AmiState = "idle";
-  let waveT = -1;              // seconds into the current wave, -1 when idle
+  let action: { name: AmiAction; t: number } | null = null;
   let hopT = -1, hopCount = 0; // happy / proud / excited hops
   let talking = false, talkT = 0, mouthSyl = 0, mouthT = -1;
   let nextBlink = 1.6, blinkT = -1;
-  let spin = 0, spinVel = 0, dragging = false, dragX = 0;
+  let spin = 0, spinVel = 0, dragging = false, dragX = 0, baseY = 0;
+  let cloudUpS = 0, cloudShiftS = 0, idleFor = 0;
   const pointer = { x: 0, y: 0, inside: false };
   let elapsed = 0;
 
+  const DURATION: Record<AmiAction, number> = { wave: 2.9, clap: 2.4, cheer: 2.2, point: 2.8, think: 3, dance: 3.9, twirl: 1.7, nod: 1.3, shake: 1.4, sleepy: 4.4 };
+  const env = (g: number, rise: number, hold: number, fall: number) => smoothstep(0, rise, g) * (1 - smoothstep(rise + hold, rise + hold + fall, g));
+
   function kick(power: number) { for (const a of antennae) a.vel += a.s * power; }
-  function wave() { waveT = 0; kick(2.6); blinkT = 0; }
-  function hop(count: number) { hopT = 0; hopCount = count; kick(2); }
+  function play(name: AmiAction) {
+    action = { name, t: 0 }; idleFor = 0;
+    if (name === "wave" || name === "cheer" || name === "dance") kick(2.4);
+    if (name === "wave") blinkT = 0;
+  }
+  function hop(count: number) { hopT = 0; hopCount = count; kick(2); idleFor = 0; }
 
   const tick = (dt: number) => {
     elapsed += dt;
@@ -520,65 +543,131 @@ export function createAmiScene(container: HTMLElement, options: AmiSceneOptions 
     const br = Math.sin(t * 2.1) * idleK;
     torso.scale.set(1 - .006 * br, 1 + .012 * br, 1 - .006 * br);
 
-    // wave
-    let b = 0, sway = 0, flap = 0;
-    if (waveT >= 0) {
-      waveT += dt; const g = waveT;
-      if (g < .45) b = easeOutBack(g / .45); else if (g < 2.35) b = 1; else if (g < 2.9) b = 1 - easeInOut((g - 2.35) / .55); else waveT = -1;
-      const env = smoothstep(.28, .55, g) * (1 - smoothstep(2.05, 2.4, g));
-      sway = env * Math.sin((g - .28) * Math.PI * 2 * 1.9);
-      flap = env;
+    // ---- action timeline: arm poses, body, face and cloud targets
+    const L: ArmCmd = { pose: "rest", b: 0 }; // the waving side (viewer's left)
+    const Rr: ArmCmd = { pose: "rest", b: 0 };
+    let actHop = 0, spinY = 0, nodX = 0, shakeY = 0, tiltZ = 0, lidMin = 1, yawn = 0, glance = 0, lean = 0;
+    let cloudUp = 0, cloudShift = 0, flap = 0;
+    if (action) {
+      action.t += dt;
+      const g = action.t;
+      switch (action.name) {
+        case "wave": {
+          const b = g < .45 ? easeOutBack(g / .45) : g < 2.35 ? 1 : g < 2.9 ? 1 - easeInOut((g - 2.35) / .55) : 0;
+          const e = smoothstep(.28, .55, g) * (1 - smoothstep(2.05, 2.4, g));
+          Object.assign(L, { pose: "up", b, sway: e * Math.sin((g - .28) * Math.PI * 2 * 1.9) });
+          const lb = clamp(b, 0, 1);
+          Rr.support = .6 * lb; cloudShift = lb; tiltZ = -WAVE_SIDE * .055 * lb; flap = e;
+          break;
+        }
+        case "clap": {
+          const e = env(g, .3, 1.6, .4);
+          const b = e * (.72 + .28 * Math.sin(g * Math.PI * 2 * 2.5));
+          Object.assign(L, { pose: "clap", b }); Object.assign(Rr, { pose: "clap", b });
+          actHop = Math.max(0, Math.sin(g * Math.PI * 2 * 2.5)) * .05 * e; cloudUp = e;
+          break;
+        }
+        case "cheer": {
+          const e = env(g, .3, 1.4, .45), sw = .12 * Math.sin(g * Math.PI * 2 * 4) * e;
+          Object.assign(L, { pose: "cheer", b: e, sway: sw }); Object.assign(Rr, { pose: "cheer", b: e, sway: -sw });
+          actHop = Math.abs(Math.sin(g * Math.PI * 1.8)) * .2 * e; cloudUp = e; flap = e;
+          break;
+        }
+        case "point": {
+          const e = env(g, .35, 1.9, .45);
+          Object.assign(Rr, { pose: "point", b: e, sway: .06 * Math.sin(g * Math.PI * 2 * 1.5) * e });
+          L.support = .6 * e; cloudShift = -e; shakeY = .22 * e; glance = .02 * e;
+          break;
+        }
+        case "think": {
+          const e = env(g, .4, 2, .5);
+          Object.assign(Rr, { pose: "chin", b: e });
+          L.support = .6 * e; cloudShift = -e; tiltZ = -.09 * e; glance = .05 * e;
+          break;
+        }
+        case "dance": {
+          const e = env(g, .3, 3, .5), w = g * Math.PI * 2 * 1.6;
+          Object.assign(L, { pose: "wide", b: e * (.5 + .5 * Math.sin(w)) }); Object.assign(Rr, { pose: "wide", b: e * (.5 + .5 * Math.sin(w + Math.PI)) });
+          tiltZ = .12 * Math.sin(w) * e; actHop = Math.abs(Math.sin(w)) * .13 * e; shakeY = .25 * Math.sin(w / 2) * e; cloudUp = e; flap = e;
+          break;
+        }
+        case "twirl": {
+          const k = clamp(g / 1.4, 0, 1), e = env(g, .2, 1.1, .3);
+          spinY = Math.PI * 2 * easeInOut(k); actHop = Math.sin(Math.PI * k) * .28;
+          Object.assign(L, { pose: "wide", b: .6 * e }); Object.assign(Rr, { pose: "wide", b: .6 * e }); cloudUp = e; flap = e;
+          break;
+        }
+        case "nod": nodX = .14 * Math.sin(g * Math.PI * 2 * 2.3) * env(g, .15, .85, .25); break;
+        case "shake": shakeY = .22 * Math.sin(g * Math.PI * 2 * 2.6) * env(g, .15, .95, .25); break;
+        case "sleepy": {
+          const e = env(g, .6, 2.8, .7), s = env(g, 1, .9, .7);
+          lidMin = 1 - .78 * e; yawn = env(g, .9, 1, .5) * .95; lean = -.06 * s;
+          Object.assign(L, { pose: "cheer", b: .55 * s }); Object.assign(Rr, { pose: "cheer", b: .55 * s }); cloudUp = s;
+          break;
+        }
+      }
+      if (g > DURATION[action.name]) action = null;
     }
-    poseArm(armWave, b, sway);
-    poseArm(armHold, 0, 0, clamp(b, 0, 1) * .6);
+    poseArm(armWave, L, dt);
+    poseArm(armHold, Rr, dt);
 
-    // hops
+    // hops from state changes
     let hopY = 0;
     if (hopT >= 0) {
       hopT += dt;
-      const per = .55, k = hopT / per;
+      const k = hopT / .55;
       if (k < hopCount) { hopY = Math.sin(Math.PI * (k % 1)) * (state === "happy" ? .22 : .38); flap = Math.max(flap, 1); }
       else hopT = -1;
     }
 
     // posture per state
     const st = state;
-    let lean = 0, tilt = 0, nod = 0, bob = 0;
-    if (st === "listening") { lean = .09; tilt = Math.sin(t * 1.4) * .02; }
-    else if (st === "thinking") { tilt = .1; nod = -.05; }
-    else if (st === "curious") { tilt = Math.sin(t * 2.2) * .09; }
-    else if (st === "supportive") { tilt = Math.sin(t * 1.1) * .04; bob = Math.sin(t * 1.1) * .03; }
-    const lb = clamp(b, 0, 1);
-    const targetZ = -WAVE_SIDE * .055 * lb + tilt;
-    rig.rotation.z += (targetZ - rig.rotation.z) * Math.min(1, dt * 6);
-    rig.rotation.x += ((lean + nod + (pointer.inside && !dragging ? pointer.y * .06 : 0)) - rig.rotation.x) * Math.min(1, dt * 4);
-    rig.position.y = hopY + bob * idleK;
+    let sLean = 0, sTilt = 0, sNod = 0, bob = 0;
+    if (st === "listening") { sLean = .09; sTilt = Math.sin(t * 1.4) * .02; }
+    else if (st === "thinking") { sTilt = .1; sNod = -.05; }
+    else if (st === "curious") { sTilt = Math.sin(t * 2.2) * .09; }
+    else if (st === "supportive") { sTilt = Math.sin(t * 1.1) * .04; bob = Math.sin(t * 1.1) * .03; }
+    rig.rotation.z += ((tiltZ + sTilt) - rig.rotation.z) * Math.min(1, dt * 6);
+    const tx = sLean + sNod + lean + (pointer.inside && !dragging ? pointer.y * .06 : 0);
+    rig.rotation.x += (tx - rig.rotation.x) * Math.min(1, dt * 4);
+    rig.rotation.x += nodX * .25;
+    rig.position.y = hopY + actHop + bob * idleK;
 
-    // drag spin with spring back, otherwise follow the pointer a little
+    // drag spin springs back; otherwise follow the pointer a little
     if (!dragging) { spinVel += (-spin * 30 - spinVel * 6) * dt; spin += spinVel * dt; }
     const look = pointer.inside && !dragging ? pointer.x * .3 : 0;
-    rig.rotation.y += (spin + look - rig.rotation.y) * Math.min(1, dt * (dragging ? 18 : 4));
+    baseY += (spin + look - baseY) * Math.min(1, dt * (dragging ? 18 : 4));
+    rig.rotation.y = baseY + spinY + shakeY;
 
-    // cloud settles into the free hand while the other one waves
-    cloud.position.set(CLOUD_HOME.x - WAVE_SIDE * .2 * lb, CLOUD_HOME.y - .04 * lb + Math.sin(t * 2.1) * .006 * idleK, CLOUD_HOME.z);
-    cloud.rotation.z = WAVE_SIDE * -.1 * lb;
+    // the cloud rests in the hands, slides into the free hand, and floats above the head when both hands are busy
+    cloudUpS += (cloudUp - cloudUpS) * Math.min(1, dt * 4);
+    cloudShiftS += (cloudShift - cloudShiftS) * Math.min(1, dt * 8);
+    const hoverY = 4.78 + Math.sin(t * 3) * .05;
+    cloud.position.set(
+      CLOUD_HOME.x - WAVE_SIDE * .2 * cloudShiftS * (1 - cloudUpS),
+      THREE.MathUtils.lerp(CLOUD_HOME.y - .04 * Math.abs(cloudShiftS) + Math.sin(t * 2.1) * .006 * idleK, hoverY, cloudUpS),
+      THREE.MathUtils.lerp(CLOUD_HOME.z, .95, cloudUpS),
+    );
+    cloud.rotation.z = WAVE_SIDE * -.1 * cloudShiftS + Math.sin(t * 2) * .12 * cloudUpS;
+    cloud.scale.setScalar(1 - .15 * cloudUpS);
 
     // antennae springs: perk up when listening, wiggle when thinking
+    const thinking = st === "thinking" || action?.name === "think";
     for (const a of antennae) {
       let tgt = .045 * Math.sin(t * 1.6 + a.s * 1.3) * idleK;
       if (st === "listening") tgt += -a.s * .12;
-      if (st === "thinking") tgt += .12 * Math.sin(t * 7 + a.s);
+      if (thinking) tgt += .12 * Math.sin(t * 7 + a.s);
       a.vel += (-55 * (a.ang - tgt) - 4.2 * a.vel) * dt;
       a.ang += a.vel * dt;
       a.grp.rotation.z = a.ang;
       a.halo.material.opacity = .68 + .1 * Math.sin(t * 2.4 + a.s);
     }
     const glowBoost = st === "listening" || st === "supportive" ? .35 : 0;
-    bulbMat.emissiveIntensity = 1.4 + glowBoost + .15 * Math.sin(t * 2.4);
+    bulbMat.emissiveIntensity = (1.4 + glowBoost + .15 * Math.sin(t * 2.4)) * (lidMin < .9 ? .7 : 1);
 
     for (const w of wings) w.mesh.rotation.y = w.s * (.3 + .07 * Math.sin(t * 3.1) * idleK + .22 * flap * Math.sin(t * 15));
 
-    // eyes: blink; glance up while thinking
+    // eyes: blink, sleepy lids, glance up while thinking
     if (blinkT < 0 && t > nextBlink) blinkT = 0;
     let lid = 1;
     if (blinkT >= 0) {
@@ -586,17 +675,21 @@ export function createAmiScene(container: HTMLElement, options: AmiSceneOptions 
       lid = 1 - .92 * Math.sin(Math.PI * clamp(blinkT / .16, 0, 1));
       if (blinkT > .16) { blinkT = -1; nextBlink = t + 2.4 + Math.random() * 3; }
     }
-    const glance = st === "thinking" ? .05 : 0;
-    eyes.forEach((e, i) => { e.scale.y = lid; e.position.y = eyeHome[i].y + glance; });
+    const lookUp = (st === "thinking" ? .05 : 0) + glance;
+    eyes.forEach((e, i) => { e.scale.y = Math.min(lid, lidMin); e.position.y = eyeHome[i].y + lookUp; });
 
-    // mouth: live while the voice speaks, else syllable-timed
+    // mouth: live while the voice speaks, else syllable-timed; a yawn opens it wide
     let open = 0;
     if (talking) { talkT += dt; open = (.45 + .45 * Math.abs(Math.sin(talkT * 11))) * (.75 + .25 * Math.sin(talkT * 3.7)); }
     else if (mouthT >= 0) {
       mouthT += dt; const k = mouthT / .19;
       if (k < mouthSyl) open = Math.sin(Math.PI * (k % 1)) * .9; else mouthT = -1;
     }
-    setMouth(open);
+    setMouth(Math.max(open, yawn));
+
+    // a long quiet spell makes Ami a little sleepy
+    if (!action && hopT < 0 && !talking && !pointer.inside && state === "idle") { idleFor += dt; if (idleFor > 45 && !reduceMotion) play("sleepy"); }
+    else idleFor = 0;
   };
 
   /* -------------------------------------------------------------- loop, visibility, input */
@@ -649,15 +742,17 @@ export function createAmiScene(container: HTMLElement, options: AmiSceneOptions 
     setState(next) {
       if (next === state) return;
       state = next;
-      if (next === "greeting") wave();
+      if (next === "greeting") play("wave");
       else if (next === "happy") hop(2);
-      else if (next === "excited") hop(3);
-      else if (next === "proud") { hop(2); spinVel += 9; }
+      else if (next === "excited") { hop(2); play("cheer"); }
+      else if (next === "proud") play("cheer");
+      else if (next === "thinking") play("think");
       else if (next === "listening" || next === "curious") kick(1.4);
     },
+    play,
     setTalking(next) { talking = next; if (next) talkT = 0; },
     mouthText(text) { mouthSyl = syllables(text); mouthT = 0; },
-    wave,
+    wave: () => play("wave"),
     dispose() {
       if (disposed) return;
       disposed = true;

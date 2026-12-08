@@ -1,3 +1,15 @@
-import { Card } from "@/components/ui/card";
+"use client";
+
 import Link from "next/link";
-export default function PrivacyPage() { return <main className="mx-auto min-h-screen max-w-3xl px-5 py-12"><Link href="/" className="text-sm font-semibold text-[#167f78]">← AMIGO</Link><h1 className="mt-8 text-3xl font-semibold">Privacy model</h1><p className="mt-3 leading-7 text-[#617574]">AMIGO is designed around children’s dignity, choice, and minimal data collection. It is a support and learning product, not a medical or diagnostic service.</p><div className="mt-8 space-y-4"><Card><h2 className="font-semibold">Profiles and relationships</h2><p className="mt-2 text-sm leading-6 text-[#617574]">A child profile is separate from an adult user account. Parent-child relationships are explicit records. Private profile access must be checked on the server for each request.</p></Card><Card><h2 className="font-semibold">Specialists and sharing</h2><p className="mt-2 text-sm leading-6 text-[#617574]">Specialist access is explicitly granted, scoped to progress, time limited when configured, and revocable. An achievement share names one achievement and one recipient; it does not grant activity history access.</p></Card><Card><h2 className="font-semibold">Conversations and AI</h2><p className="mt-2 text-sm leading-6 text-[#617574]">This project does not store conversations. Future AI requests must use a server-side provider adapter, minimize transmitted data, and never write coins or approve risky activity.</p></Card><Card><h2 className="font-semibold">Current limits</h2><p className="mt-2 text-sm leading-6 text-[#617574]">Authentication, consent collection UI, data retention/deletion workflows, production security review, and legal review are not implemented. The dashboard samples are static demo content. Do not enter real child information.</p></Card></div></main>; }
+import { Card } from "@/components/ui/card";
+import { LanguageSwitch } from "@/components/ui/language-switch";
+import { useI18n } from "@/lib/i18n/provider";
+
+export default function PrivacyPage() {
+  const { t } = useI18n();
+  return <main className="mx-auto min-h-screen max-w-3xl px-5 py-12">
+    <div className="flex items-center justify-between"><Link href="/" className="text-sm font-semibold text-[var(--teal)]">← {t("priv.back")}</Link><LanguageSwitch id="privacy-lang" /></div>
+    <h1 className="mt-8 text-3xl">{t("priv.title")}</h1><p className="mt-3 leading-7 text-[#617574]">{t("priv.lead")}</p>
+    <div className="mt-8 space-y-4">{(["1", "2", "3", "4"] as const).map((n) => <Card key={n}><h2 className="text-lg">{t(`priv.${n}t`)}</h2><p className="mt-2 text-sm leading-6 text-[#617574]">{t(`priv.${n}b`)}</p></Card>)}</div>
+  </main>;
+}

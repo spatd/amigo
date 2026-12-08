@@ -1,2 +1,9 @@
+"use client";
+
 import { Card } from "@/components/ui/card";
-export default function SpecialistPage() { return <div><p className="text-xs font-bold uppercase tracking-widest text-[#74867c]">Permission first</p><h1 className="mt-3 text-3xl font-semibold">Specialist workspace</h1><p className="mt-3 max-w-2xl leading-7 text-[#617574]">A dedicated area for authorized specialists. Access is limited to explicitly approved profiles and progress fields; private conversations are never part of this workspace.</p><Card className="mt-8 max-w-2xl"><span className="text-3xl">🔐</span><h2 className="mt-4 text-lg font-semibold">No child information is available in this demo</h2><p className="mt-2 text-sm leading-6 text-[#617574]">A verified specialist session and active, unexpired child access grant are required. Authentication and access request workflows are not yet configured.</p></Card></div>; }
+import { useI18n } from "@/lib/i18n/provider";
+
+export default function SpecialistPage() {
+  const { t } = useI18n();
+  return <div><p className="text-sm font-bold text-[#74867c]">{t("spec.eyebrow")}</p><h1 className="mt-1 text-3xl">{t("spec.title")}</h1><p className="mt-3 max-w-2xl leading-7 text-[#617574]">{t("spec.lead")}</p><Card className="mt-8 max-w-2xl"><span className="text-3xl">🔐</span><h2 className="mt-4 text-lg">{t("spec.cardTitle")}</h2><p className="mt-2 text-sm leading-6 text-[#617574]">{t("spec.cardBody")}</p></Card></div>;
+}
