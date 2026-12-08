@@ -1,14 +1,51 @@
 import Link from "next/link";
 import { Wordmark } from "@/components/brand/wordmark";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { AmiMascot } from "@/components/kids/ami-mascot";
+import { LandingHero } from "@/components/landing/landing-hero";
+import { StepPath } from "@/components/landing/step-path";
 
 export default function HomePage() {
-  return <main className="min-h-screen overflow-hidden"><header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6"><Link href="/"><Wordmark /></Link><nav aria-label="Main navigation" className="hidden gap-8 text-sm font-medium text-[#617574] md:flex"><a href="#how-it-works">How it works</a><a href="#for-families">For families</a><a href="#privacy">Our approach</a></nav><Link className="rounded-full bg-[#167f78] px-5 py-3 text-sm font-bold text-white hover:bg-[#116a64]" href="/register">Get started</Link></header>
-    <section className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 pb-20 pt-14 md:grid-cols-[1.04fr_.96fr] md:pb-28 md:pt-20"><div className="absolute -left-44 top-0 -z-10 size-[440px] rounded-full bg-[#e6f4e9] blur-3xl"/><div><p className="mb-6 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#52746e] shadow-sm"><span className="size-2 rounded-full bg-[#f47f67]"/>A little more independence, one day at a time</p><h1 className="max-w-2xl text-5xl font-semibold leading-[1.07] tracking-[-.055em] md:text-7xl">Big steps start with <span className="relative inline-block text-[#167f78]">their own</span> little wins.</h1><p className="mt-6 max-w-xl text-lg leading-8 text-[#617574]">A warm, personal space for children to explore what matters to them, practice everyday skills, and celebrate progress at their own pace.</p><div className="mt-9 flex flex-wrap gap-3"><Link href="/register"><Button>Get started <span aria-hidden="true" className="ml-2">→</span></Button></Link><Link href="/kids"><Button tone="quiet">Take a peek inside</Button></Link></div><p className="mt-5 text-xs text-[#84908b]">Built around choice, encouragement, and real life.</p></div>
-      <div className="relative mx-auto w-full max-w-lg"><div className="absolute -right-3 top-7 size-24 rounded-full bg-[#f7d779] md:-right-8"/><Card className="relative rotate-1 bg-[#fffefb] p-5 md:p-7"><div className="flex items-center justify-between"><span className="text-sm font-bold">Ami’s corner</span><span className="rounded-full bg-[#f3f0e6] px-3 py-1 text-xs">a demo day</span></div><div className="mt-5 flex items-center gap-4 rounded-[22px] bg-[#e8f5eb] p-4"><div className="grid size-16 shrink-0 place-items-center rounded-[21px] bg-[#f5c85d] text-3xl" aria-label="Ami companion placeholder">✿</div><div><p className="font-semibold">Hi, Maya! 🌼</p><p className="mt-1 text-sm text-[#617574]">What would you like to try today?</p></div></div><div className="mt-6"><p className="mb-3 text-xs font-bold uppercase tracking-wider text-[#84908b]">Pick what feels good</p><div className="grid grid-cols-2 gap-3"><div className="rounded-2xl bg-[#fff2d4] p-4"><span className="text-2xl">🥣</span><p className="mt-3 text-sm font-semibold">Make a snack</p></div><div className="rounded-2xl bg-[#fce9e2] p-4"><span className="text-2xl">🎒</span><p className="mt-3 text-sm font-semibold">Pack my bag</p></div></div></div><div className="mt-5 flex items-center justify-between border-t border-[#eeeade] pt-4"><span className="text-xs text-[#617574]">Little steps count.</span><span className="text-sm font-semibold text-[#167f78]">Your pace, your way</span></div></Card><div className="absolute -bottom-8 -left-5 rotate-[-5deg] rounded-2xl bg-[#f47f67] px-5 py-3 text-sm font-bold text-white shadow-lg md:-left-12">Every win is yours ⭐</div></div></section>
-    <section id="how-it-works" className="bg-[#183b3a] px-6 py-20 text-white md:py-24"><div className="mx-auto max-w-7xl"><p className="text-xs font-bold uppercase tracking-[.2em] text-[#a9d9c5]">Room to grow</p><h2 className="mt-4 max-w-2xl text-3xl font-semibold tracking-tight md:text-5xl">Support that starts with the child.</h2><div className="mt-12 grid gap-4 md:grid-cols-3">{[["01", "Choose what matters", "Children explore goals around their interests and everyday life."], ["02", "Practice at their pace", "Small, personalized activities make room for different ways of learning."], ["03", "Celebrate beyond the screen", "Progress points toward confidence and real-world experiences."]].map(([n, title, body]) => <div key={n} className="rounded-[24px] border border-white/15 bg-white/5 p-6"><span className="text-sm font-bold text-[#f5c85d]">{n}</span><h3 className="mt-8 text-xl font-semibold">{title}</h3><p className="mt-3 text-sm leading-6 text-[#c0d2ca]">{body}</p></div>)}</div></div></section>
-    <section id="for-families" className="mx-auto grid max-w-7xl gap-5 px-6 py-20 md:grid-cols-2 md:py-24"><Card className="bg-[#e6f4e9]"><span className="text-3xl">🌱</span><h2 className="mt-5 text-2xl font-semibold">For kids: your own space</h2><p className="mt-3 leading-7 text-[#617574]">Choose a goal, try an activity, and see your own achievements. Ami is a friendly guide, while your choices stay yours.</p><Link className="mt-6 inline-block font-semibold text-[#167f78]" href="/register">Join with a grown-up →</Link></Card><Card className="bg-[#fff0e6]"><span className="text-3xl">☀️</span><h2 className="mt-5 text-2xl font-semibold">For parents: thoughtful support</h2><p className="mt-3 leading-7 text-[#617574]">Create a supportive routine, choose rewards together, and receive only the achievements your child decides to share.</p><Link className="mt-6 inline-block font-semibold text-[#167f78]" href="/register">Get started as a parent →</Link></Card></section>
-    <section id="privacy" className="border-y border-[#e6e8de] bg-[#f2f0e7] px-6 py-16"><div className="mx-auto flex max-w-7xl flex-col justify-between gap-6 md:flex-row md:items-center"><div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#61817a]">Trust is part of the foundation</p><h2 className="mt-3 text-2xl font-semibold">A child’s story belongs to them.</h2><p className="mt-2 max-w-2xl leading-7 text-[#617574]">Private conversations stay private. Specialist access requires explicit permission. Achievements can be shared one at a time.</p></div><Link className="shrink-0 rounded-full bg-white px-5 py-3 text-sm font-semibold" href="/privacy">Read our privacy model →</Link></div></section>
-    <footer className="mx-auto flex max-w-7xl flex-col gap-3 px-6 py-8 text-xs text-[#75847f] md:flex-row md:items-center md:justify-between"><Wordmark /><p>AMIGO is a support and learning platform, not a medical or diagnostic product.</p></footer></main>;
+  return <main className="min-h-screen overflow-x-clip">
+    <LandingHero />
+
+    <section id="how-it-works" className="relative -mt-10 bg-[var(--ink)] px-5 pb-24 pt-32 text-white md:-mt-16 md:px-8 md:pb-32 md:pt-40">
+      <div className="mx-auto max-w-6xl">
+        <h2 className="max-w-2xl text-4xl md:text-6xl">Support that starts with the child.</h2>
+        <p className="mt-4 max-w-xl text-lg leading-8 text-white/70">Three small stops, walked at whatever pace feels right.</p>
+        <StepPath />
+      </div>
+    </section>
+
+    <section id="for-families" className="mx-auto grid max-w-6xl gap-5 px-5 py-20 md:grid-cols-[1.15fr_.85fr] md:px-8 md:py-28">
+      <article className="grain relative overflow-hidden rounded-[32px] bg-[var(--mint-wash)] p-7 md:p-10">
+        <AmiMascot size="small" className="w-20" />
+        <h2 className="mt-6 text-3xl md:text-4xl">For kids: a space that’s theirs</h2>
+        <p className="mt-3 max-w-md text-lg leading-8 text-[var(--ink-soft)]">Choose a goal, try a little adventure, and see your own wins. Ami is a friendly guide, and the choices stay yours.</p>
+        <Link className="btn-3d btn-teal mt-7 inline-flex min-h-12 items-center rounded-full px-6" href="/register">Join with a grown-up</Link>
+      </article>
+      <article className="relative overflow-hidden rounded-[32px] bg-[var(--lilac-wash)] p-7 md:p-10">
+        <span className="grid size-20 place-items-center rounded-[28%] bg-white text-[var(--ink)]" aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="size-9" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="3.2" /><path d="M5.5 20a6.5 6.5 0 0 1 13 0" /></svg>
+        </span>
+        <h2 className="mt-6 text-3xl md:text-4xl">For parents: thoughtful support</h2>
+        <p className="mt-3 text-lg leading-8 text-[var(--ink-soft)]">Set up a supportive routine, choose rewards together, and see only the achievements your child decides to share.</p>
+        <Link className="btn-3d btn-white mt-7 inline-flex min-h-12 items-center rounded-full border border-[var(--line)] px-6" href="/register">Get started as a parent</Link>
+      </article>
+    </section>
+
+    <section id="privacy" className="px-5 pb-20 md:px-8">
+      <div className="studio grain mx-auto flex max-w-6xl flex-col justify-between gap-6 rounded-[32px] p-7 md:flex-row md:items-center md:p-10">
+        <div>
+          <h2 className="text-3xl">A child’s story belongs to them.</h2>
+          <p className="mt-3 max-w-2xl text-lg leading-8 text-white/85">Private conversations stay private. Specialists only see what a family allows, and achievements are shared one at a time.</p>
+        </div>
+        <Link className="btn-3d btn-studio inline-flex min-h-12 shrink-0 items-center rounded-full px-6" href="/privacy">Read our privacy model</Link>
+      </div>
+    </section>
+
+    <footer className="mx-auto flex max-w-6xl flex-col gap-3 border-t border-[var(--line)] px-5 py-8 text-sm text-[var(--muted)] md:flex-row md:items-center md:justify-between md:px-8">
+      <Wordmark />
+      <p>AMIGO is a support and learning platform, not a medical or diagnostic product.</p>
+    </footer>
+  </main>;
 }

@@ -1,7 +1,12 @@
 import type { ButtonHTMLAttributes } from "react";
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: "primary" | "quiet" | "coral" };
+type Props = ButtonHTMLAttributes<HTMLButtonElement> & { tone?: "primary" | "quiet" | "coral" | "glow" };
 export function Button({ tone = "primary", className = "", ...props }: Props) {
-  const colors = { primary: "bg-[#167f78] text-white hover:bg-[#116a64]", quiet: "bg-white text-[#183334] border border-[#e6e8de] hover:bg-[#f4f6ef]", coral: "bg-[#f47f67] text-white hover:bg-[#df6f58]" };
-  return <button className={`inline-flex min-h-11 items-center justify-center rounded-full px-5 py-3 text-sm font-semibold transition-colors disabled:opacity-50 ${colors[tone]} ${className}`} {...props} />;
+  const tones = {
+    primary: "btn-teal",
+    glow: "btn-glow",
+    quiet: "btn-white border border-[var(--line)]",
+    coral: "bg-[#f47f67] text-white [--lip:#c95f49]",
+  };
+  return <button className={`btn-3d inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] disabled:opacity-50 ${tones[tone]} ${className}`} {...props} />;
 }
