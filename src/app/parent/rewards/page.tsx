@@ -17,13 +17,13 @@ function RewardForm({ initial, onSave, onCancel }: { initial?: FamilyReward; onS
   const { t } = useI18n();
   const [sticker, setSticker] = useState(initial?.sticker ?? REWARD_STICKERS[0]);
   const [title, setTitle] = useState(initial?.title ?? "");
-  const [cost, setCost] = useState(String(initial?.cost ?? 30));
+  const [cost, setCost] = useState(String(initial?.cost ?? 300));
   function submit(e: FormEvent) {
     e.preventDefault();
     const n = Math.max(1, Math.min(9999, Math.round(Number(cost) || 0)));
     if (!title.trim()) return;
     onSave({ title: title.trim(), emoji: initial?.emoji ?? "🎁", sticker, cost: n });
-    if (!initial) { setTitle(""); setCost("30"); }
+    if (!initial) { setTitle(""); setCost("300"); }
   }
   return <form onSubmit={submit} className="space-y-4">
     <div><p className="text-sm font-bold text-[#4c6560]">{t("prew.icon")}</p><div className="mt-2 flex flex-wrap gap-1.5" role="radiogroup" aria-label={t("prew.icon")}>{REWARD_STICKERS.map((e) => <button type="button" key={e} role="radio" aria-checked={sticker === e} onClick={() => setSticker(e)} className={`grid size-14 place-items-center rounded-2xl transition-transform active:scale-90 ${sticker === e ? "bg-[var(--glow)] shadow-[inset_0_-3px_0_var(--glow-lip)]" : "bg-[#f4f4ee] hover:bg-[#ecebe2]"}`}><Sticker id={e} size={44} /></button>)}</div></div>

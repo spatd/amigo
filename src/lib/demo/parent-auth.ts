@@ -71,7 +71,7 @@ export function signOut() {
 /** A few rewards to start with; parents edit, delete or add their own. */
 function starterRewards(titles = ["Extra bedtime story", "Ice cream together", "Trip to the park", "A small toy"]): FamilyReward[] {
   const at = new Date().toISOString();
-  const base = [["📚", "book", 20], ["🍦", "ice-cream", 35], ["🛝", "park", 50], ["🧸", "teddy", 80]] as const;
+  const base = [["📚", "book", 150], ["🍦", "ice-cream", 250], ["🛝", "park", 400], ["🧸", "teddy", 600]] as const;
   return base.map(([emoji, sticker, cost], i) => ({ id: newId(), title: titles[i] ?? "", emoji, sticker, cost, createdAt: at }));
 }
 

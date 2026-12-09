@@ -9,27 +9,27 @@ export const NEEDS: Need[] = ["hunger", "joy", "energy", "clean"];
 
 export type Food = { id: string; cost: number; hunger: number; joy?: number };
 export const FOODS: Food[] = [
-  { id: "apple", cost: 2, hunger: 20 },
-  { id: "carrot", cost: 2, hunger: 20 },
-  { id: "banana", cost: 2, hunger: 22 },
-  { id: "milk", cost: 2, hunger: 15, joy: 4 },
-  { id: "pancakes", cost: 4, hunger: 35, joy: 6 },
-  { id: "cupcake", cost: 3, hunger: 18, joy: 12 },
+  { id: "apple", cost: 10, hunger: 20 },
+  { id: "carrot", cost: 10, hunger: 20 },
+  { id: "banana", cost: 10, hunger: 22 },
+  { id: "milk", cost: 10, hunger: 15, joy: 4 },
+  { id: "pancakes", cost: 20, hunger: 35, joy: 6 },
+  { id: "cupcake", cost: 15, hunger: 18, joy: 12 },
 ];
 
 export type Slot = "head" | "face" | "neck";
 export type Cosmetic = { id: string; slot: Slot; cost: number };
 export const COSMETICS: Cosmetic[] = [
-  { id: "party-hat", slot: "head", cost: 5 },
-  { id: "bow", slot: "head", cost: 5 },
-  { id: "flower", slot: "head", cost: 6 },
-  { id: "beanie", slot: "head", cost: 8 },
-  { id: "headphones", slot: "head", cost: 10 },
-  { id: "crown", slot: "head", cost: 15 },
-  { id: "glasses", slot: "face", cost: 8 },
-  { id: "star-glasses", slot: "face", cost: 10 },
-  { id: "bow-tie", slot: "neck", cost: 6 },
-  { id: "scarf", slot: "neck", cost: 8 },
+  { id: "party-hat", slot: "head", cost: 25 },
+  { id: "bow", slot: "head", cost: 25 },
+  { id: "flower", slot: "head", cost: 30 },
+  { id: "beanie", slot: "head", cost: 40 },
+  { id: "headphones", slot: "head", cost: 50 },
+  { id: "crown", slot: "head", cost: 75 },
+  { id: "glasses", slot: "face", cost: 40 },
+  { id: "star-glasses", slot: "face", cost: 50 },
+  { id: "bow-tie", slot: "neck", cost: 30 },
+  { id: "scarf", slot: "neck", cost: 40 },
 ];
 
 export const foodById = (id: string) => FOODS.find((f) => f.id === id);

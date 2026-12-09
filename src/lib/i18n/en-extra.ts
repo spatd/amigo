@@ -174,6 +174,6 @@ export const enExtra = {
   "prew.cancel": "Cancel",
   "prew.list": "Your rewards",
   "prew.none": "No rewards yet. Add the first one above.",
-  "prew.tip": "Tip: a task pays 3–10 Ami coins, once a day. A reward around 30–60 coins takes about a week.",
+  "prew.tip": "Tip: a task pays 30–50 Ami coins, once a day. A reward around 300–600 coins takes about a week.",
   "pnav.history": "History",
 } as const;

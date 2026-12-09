@@ -27,7 +27,7 @@ const COLOR: Record<Unit["color"], { bg: string; node: string; lip: string; ink:
 const ROW = 158;
 const AMP = 72;
 const offsetOf = (unit: number, i: number) => Math.round(Math.sin(i * 1.15 + unit * .9) * AMP);
-const UNIT_BONUS = 10;
+const UNIT_BONUS = 100;
 
 type Voice = ReturnType<typeof useAmiVoice>;
 

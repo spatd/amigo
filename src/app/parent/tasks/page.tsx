@@ -12,13 +12,13 @@ import { useI18n } from "@/lib/i18n/provider";
 import type { MessageKey } from "@/lib/i18n/messages";
 
 const field = "min-h-12 w-full rounded-2xl border-2 border-[#e3e5dc] bg-white px-4 font-semibold outline-none focus:border-[var(--teal)]";
-const clampCoins = (n: number) => Math.max(1, Math.min(50, Math.round(n) || 1));
+const clampCoins = (n: number) => Math.max(1, Math.min(200, Math.round(n) || 1));
 
 function Stepper({ value, onChange, label }: { value: number; onChange: (n: number) => void; label: string }) {
   return <div className="inline-flex items-center gap-1 rounded-full bg-[#fff4d6] p-1" role="group" aria-label={label}>
-    <button type="button" onClick={() => onChange(clampCoins(value - 1))} className="grid size-8 place-items-center rounded-full bg-white font-black shadow-sm active:scale-90" aria-label="−1">−</button>
+    <button type="button" onClick={() => onChange(clampCoins(value - 5))} className="grid size-8 place-items-center rounded-full bg-white font-black shadow-sm active:scale-90" aria-label="−5">−</button>
     <span className="inline-flex min-w-12 items-center justify-center gap-1 font-extrabold tabular-nums text-[#6d5216]"><AmiCoin size={18} />{value}</span>
-    <button type="button" onClick={() => onChange(clampCoins(value + 1))} className="grid size-8 place-items-center rounded-full bg-white font-black shadow-sm active:scale-90" aria-label="+1">+</button>
+    <button type="button" onClick={() => onChange(clampCoins(value + 5))} className="grid size-8 place-items-center rounded-full bg-white font-black shadow-sm active:scale-90" aria-label="+5">+</button>
   </div>;
 }
 
@@ -27,7 +27,7 @@ export default function ParentTasksPage() {
   const { family } = useDemoFamily();
   const [sticker, setSticker] = useState(TASK_STICKERS[0]);
   const [title, setTitle] = useState("");
-  const [coins, setCoins] = useState(5);
+  const [coins, setCoins] = useState(40);
   const waiting = (family.claims ?? []).filter((c) => c.status === "waiting");
   const custom = family.customTasks ?? [];
   const nameOf = (id: string) => family.children.find((c) => c.id === id)?.name ?? "";
