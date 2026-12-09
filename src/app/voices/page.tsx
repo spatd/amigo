@@ -9,6 +9,7 @@ import { LanguageSwitch } from "@/components/ui/language-switch";
 import { LOCALES, LOCALE_LABELS, type Locale } from "@/lib/i18n/config";
 import { useI18n } from "@/lib/i18n/provider";
 import { chosenVoiceUri, listVoices, pickVoice, setChosenVoice, softUtterance, voiceSupported, voicesFor } from "@/lib/ami/voice";
+import { Sticker } from "@/components/stickers/sticker";
 
 type VoiceRow = { uri: string; name: string; lang: string; local: boolean };
 
@@ -69,7 +70,7 @@ export default function VoicesPage() {
               return <li key={v.uri} className={`rounded-2xl border-2 p-3 transition-colors ${chosen[locale] === v.uri ? "border-[var(--studio)] bg-[var(--mint-wash)]" : "border-[var(--line)]"}`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0"><p className="truncate font-extrabold" title={v.name}>{v.name.replace(/^Microsoft |^Google /, "")}</p><p className="text-xs font-semibold text-[var(--ink-soft)]">{v.lang} · {v.local ? t("voices.local") : t("voices.online")}{inUse && isAuto ? ` · ${t("voices.inUse")}` : ""}</p></div>
-                  <button onClick={() => listen(locale, voices?.find((x) => x.voiceURI === v.uri) ?? null)} aria-label={`${t("voices.listen")}: ${v.name}`} className={`chip-3d shrink-0 rounded-full border-2 px-3 py-1.5 text-xs font-extrabold ${playing === v.uri ? "border-[var(--studio)] bg-[var(--glow)]" : "border-[var(--line)] bg-white"}`}>{playing === v.uri ? "♪" : "▶"} {t("voices.listen")}</button>
+                  <button onClick={() => listen(locale, voices?.find((x) => x.voiceURI === v.uri) ?? null)} aria-label={`${t("voices.listen")}: ${v.name}`} className={`chip-3d shrink-0 rounded-full border-2 px-3 py-1.5 text-xs font-extrabold ${playing === v.uri ? "border-[var(--studio)] bg-[var(--glow)]" : "border-[var(--line)] bg-white"}`}>{playing === v.uri ? <Sticker id="music" size={20} className="align-middle" /> : "▶"} {t("voices.listen")}</button>
                 </div>
                 {chosen[locale] === v.uri ? <p className="mt-2 text-xs font-extrabold text-[var(--studio-deep)]">✓ {t("voices.inUse")}</p> : <button onClick={() => choose(locale, v.uri)} className="mt-2 text-xs font-extrabold text-[var(--teal)] hover:underline">{t("voices.use")}</button>}
               </li>;

@@ -9,6 +9,7 @@ import { Celebration } from "@/components/ami/celebration";
 import type { AmiAction } from "@/components/ami/actions";
 import { useI18n } from "@/lib/i18n/provider";
 import type { MessageKey } from "@/lib/i18n/messages";
+import { Glyph } from "@/components/stickers/sticker";
 
 const ICONS: Record<AmiAction, string> = { wave: "👋", clap: "👏", cheer: "🙌", point: "👉", think: "💭", nod: "✅", shake: "🔄", dance: "💃", twirl: "🌀", sleepy: "🥱" };
 const ORDER: AmiAction[] = ["clap", "point", "think", "nod", "shake", "cheer", "dance", "twirl", "sleepy"]; // wave is a tap on Ami
@@ -50,7 +51,7 @@ export function AmiMoves() {
           {ORDER.map((a, i) => <motion.li key={a} initial={reduce ? false : { opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: .4 }} transition={{ delay: i * .04, duration: .35, ease: [.23, 1, .32, 1] }}>
             <button onClick={() => run(a)} aria-pressed={current === a}
               className={`chip-3d flex h-full w-full flex-col items-start gap-1 rounded-[22px] border-2 p-3.5 text-left ${current === a ? "border-[var(--studio)] bg-[var(--mint-wash)]" : "border-[var(--line)] bg-white"}`}>
-              <span className="text-2xl" aria-hidden="true">{ICONS[a]}</span>
+              <Glyph e={ICONS[a]} size={34} />
               <span className="font-display text-lg leading-tight">{t(k(a))}</span>
               <span className="text-[13px] font-semibold leading-snug text-[var(--ink-soft)]">{t(k(a, ".when"))}</span>
             </button>
@@ -67,7 +68,7 @@ export function AmiMovesRow({ onPlay, actions = ["clap", "dance", "twirl", "thin
   return <div className="flex flex-wrap items-center gap-2">
     <span className="text-sm font-extrabold text-[var(--ink-soft)]">{t("comp.moves")}</span>
     {actions.map((a) => <button key={a} onClick={() => onPlay(a)} className="chip-3d inline-flex min-h-10 items-center gap-1.5 rounded-full border-2 border-[var(--line)] bg-white px-3 text-sm font-extrabold">
-      <span aria-hidden="true">{ICONS[a]}</span>{t(`moves.${a}` as MessageKey)}
+      <Glyph e={ICONS[a]} size={22} />{t(`moves.${a}` as MessageKey)}
     </button>)}
   </div>;
 }

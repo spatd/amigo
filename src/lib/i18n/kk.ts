@@ -1,6 +1,8 @@
-import type { MessageKey } from "@/lib/i18n/en";
+import type { enCoreKeys } from "@/lib/i18n/en";
+import { kkExtra } from "@/lib/i18n/kk-extra";
+import { kkPet } from "@/lib/i18n/kk-pet";
 
-export const kk: Record<MessageKey, string> = {
+const kkCore: Record<enCoreKeys, string> = {
   "common.language": "Тіл",
   "common.close": "Жабу",
   "common.demo": "демо",
@@ -282,7 +284,7 @@ export const kk: Record<MessageKey, string> = {
   "con.ready": "Ами амандасуға дайын!",
 
   "pov.badge": "Отбасы кеңістігі · демо",
-  "pov.welcome": "Қош келдіңіз, Джейми",
+  "pov.welcome": "Қош келдіңіз, {name}",
   "pov.lead": "Баланың келесі үлкен қадамына орын дайындайтын жер.",
   "pov.add": "Бала қосу",
   "pov.newEyebrow": "Жаңа кеңістік",
@@ -394,3 +396,5 @@ export const kk: Record<MessageKey, string> = {
   "voices.sample.ru": "Привет! Я Ами. Давай сделаем один маленький шаг вместе.",
   "voices.sample.kk": "Сәлем! Мен Амимін. Бірге бір кішкентай қадам жасайық.",
 };
+
+export const kk = { ...kkCore, ...kkExtra, ...kkPet };

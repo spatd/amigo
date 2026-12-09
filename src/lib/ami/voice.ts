@@ -7,9 +7,9 @@ export type SpeakHandlers = { onStart?: () => void; onEnd?: () => void };
 
 // Natural (neural) voices first, then softer classic ones. Matched by voice name.
 const PREFERRED: Record<string, RegExp[]> = {
-  en: [/ana.*natural/i, /aria.*natural/i, /jenny.*natural/i, /ava.*(natural|multilingual)/i, /emma.*(natural|multilingual)/i, /michelle.*natural/i, /libby.*natural/i, /sonia.*natural/i, /natural/i, /samantha/i, /karen/i, /google uk english female/i, /google us english/i, /zira/i],
-  ru: [/svetlana.*natural/i, /dariya.*natural/i, /natural/i, /google русский/i, /milena/i, /irina/i, /pavel/i],
-  kk: [/aigul.*natural/i, /daulet.*natural/i, /natural/i, /kazakh|қазақ/i],
+  en: [/ana.*natural/i, /aria.*natural/i, /jenny.*natural/i, /ava.*(natural|multilingual)/i, /emma.*(natural|multilingual)/i, /michelle.*natural/i, /libby.*natural/i, /sonia.*natural/i, /samantha/i, /karen/i, /google uk english female/i, /google us english/i, /zira/i],
+  ru: [/svetlana.*natural/i, /dariya.*natural/i, /google русский/i, /milena/i, /irina/i, /katya|ekaterina|anna|alena/i],
+  kk: [/aigul.*natural/i, /aigul/i, /kazakh|қазақ/i],
 };
 const ENABLED_KEY = "amigo.ami-voice";
 const CHOICE_KEY = (base: string) => `amigo.ami-voice.${base}`;

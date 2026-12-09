@@ -29,8 +29,12 @@ export type AmiSceneController = {
   /** Mouth movement without audio, roughly one open per syllable. */
   mouthText: (text: string) => void;
   wave: () => void;
+  /** Dress Ami up: one accessory id per slot (see lib/pet/catalog), or nothing. */
+  setOutfit: (outfit: AmiOutfit) => void;
   dispose: () => void;
 };
+
+export type AmiOutfit = { head?: string; face?: string; neck?: string };
 
 type Rgb = THREE.Color;
 type Sample = { s: number; r: number; d: number };
@@ -738,7 +742,91 @@ export function createAmiScene(container: HTMLElement, options: AmiSceneOptions 
   canvas.addEventListener("pointerleave", onLeave);
   if (onTap || interactive) canvas.style.cursor = interactive ? "grab" : "pointer";
 
+  /* ------------------------------------------------------------ wardrobe */
+  // Accessories are felt toys like Ami: soft matte fabric with the same grain.
+  const felt = (color: string, extra: THREE.MeshPhysicalMaterialParameters = {}) => track(new THREE.MeshPhysicalMaterial({ color, map: grainTex, bumpMap: grainTex, bumpScale: .6, roughness: .72, sheen: .7, sheenColor: new THREE.Color("#ffffff"), ...extra }));
+  const geo = <T extends THREE.BufferGeometry>(g: T) => track(g);
+  const HEAD_TOP = 4.165;
+  const builders: Record<string, () => THREE.Object3D> = {
+    "party-hat": () => {
+      const g = new THREE.Group();
+      const cone = new THREE.Mesh(geo(new THREE.ConeGeometry(.42, .95, 40, 1, true)), felt("#c9b6f2", { side: THREE.DoubleSide }));
+      cone.position.y = .47; g.add(cone);
+      for (const [y, r, c] of [[.18, .36, "#ffd98f"], [.5, .2, "#9fdcbc"]] as const) { const ring = new THREE.Mesh(geo(new THREE.TorusGeometry(r, .045, 10, 40)), felt(c)); ring.rotation.x = Math.PI / 2; ring.position.y = y; g.add(ring); }
+      const pom = new THREE.Mesh(geo(new THREE.SphereGeometry(.14, 20, 14)), felt("#ffb3c7")); pom.position.y = .98; g.add(pom);
+      g.position.set(-.05, HEAD_TOP - .1, .05); g.rotation.z = .12; return g;
+    },
+    bow: () => {
+      const g = new THREE.Group(); const m = felt("#ff9fb8");
+      for (const s of [-1, 1]) { const lobe = new THREE.Mesh(geo(new THREE.SphereGeometry(.26, 24, 16)), m); lobe.scale.set(1.1, .7, .45); lobe.position.x = s * .28; lobe.rotation.z = s * .35; g.add(lobe); }
+      const knot = new THREE.Mesh(geo(new THREE.SphereGeometry(.12, 16, 12)), m); knot.scale.set(1, 1, .8); g.add(knot);
+      g.position.set(.42, HEAD_TOP - .12, .25); g.rotation.set(-.3, 0, -.35); return g;
+    },
+    flower: () => {
+      const g = new THREE.Group(); const petal = felt("#fffaf0");
+      for (let i = 0; i < 7; i++) { const p = new THREE.Mesh(geo(new THREE.SphereGeometry(.13, 16, 12)), petal); const a = i / 7 * Math.PI * 2; p.scale.set(1.25, .7, .45); p.position.set(Math.cos(a) * .18, Math.sin(a) * .18, 0); p.rotation.z = a; g.add(p); }
+      const mid = new THREE.Mesh(geo(new THREE.SphereGeometry(.11, 16, 12)), felt("#ffd45e")); mid.position.z = .04; g.add(mid);
+      g.position.set(-.48, HEAD_TOP - .2, .42); g.rotation.set(-.6, -.3, .2); return g;
+    },
+    beanie: () => {
+      const g = new THREE.Group(); const m = felt("#c9b6f2");
+      const cap = new THREE.Mesh(geo(new THREE.SphereGeometry(.92, 40, 24, 0, Math.PI * 2, 0, Math.PI * .42)), m); cap.scale.set(1.08, .9, .98); g.add(cap);
+      const cuff = new THREE.Mesh(geo(new THREE.TorusGeometry(.92, .12, 12, 48)), felt("#b49fe6")); cuff.rotation.x = Math.PI / 2; cuff.scale.set(1.08, .98, 1); cuff.position.y = .2; g.add(cuff);
+      const pom = new THREE.Mesh(geo(new THREE.SphereGeometry(.22, 20, 14)), felt("#fff3d6")); pom.position.y = .88; g.add(pom);
+      g.position.set(0, HEAD_TOP - .78, .02); return g;
+    },
+    headphones: () => {
+      const g = new THREE.Group(); const band = felt("#9fdcbc"); const cup = felt("#fff3d6");
+      const arc = new THREE.Mesh(geo(new THREE.TorusGeometry(1.32, .075, 12, 48, Math.PI)), band); g.add(arc);
+      for (const s of [-1, 1]) { const c = new THREE.Mesh(geo(new THREE.CylinderGeometry(.3, .3, .22, 32)), cup); c.rotation.z = Math.PI / 2; c.position.set(s * 1.34, 0, 0); g.add(c); const pad = new THREE.Mesh(geo(new THREE.CylinderGeometry(.24, .24, .06, 28)), band); pad.rotation.z = Math.PI / 2; pad.position.set(s * 1.47, 0, 0); g.add(pad); }
+      g.position.set(0, 3.2, .05); return g;
+    },
+    crown: () => {
+      const g = new THREE.Group(); const gold = track(new THREE.MeshPhysicalMaterial({ color: "#f3c143", metalness: .85, roughness: .3, clearcoat: .6 }));
+      const ring = new THREE.Mesh(geo(new THREE.CylinderGeometry(.46, .5, .22, 40, 1, true)), gold); (ring.material as THREE.Material).side = THREE.DoubleSide; g.add(ring);
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; const spike = new THREE.Mesh(geo(new THREE.ConeGeometry(.1, .26, 16)), gold); spike.position.set(Math.sin(a) * .46, .22, Math.cos(a) * .46); g.add(spike); const gem = new THREE.Mesh(geo(new THREE.SphereGeometry(.055, 12, 10)), felt(i % 2 ? "#9fdcbc" : "#ff9fb8")); gem.position.set(Math.sin(a) * .5, 0, Math.cos(a) * .5); g.add(gem); }
+      g.position.set(0, HEAD_TOP - .02, 0); g.rotation.x = -.08; return g;
+    },
+    glasses: () => {
+      const g = new THREE.Group(); const frame = track(new THREE.MeshPhysicalMaterial({ color: "#8fb8ee", roughness: .35, clearcoat: .8 }));
+      for (const s of [-1, 1]) { const x = s * .59, y = 3.07, n = frontNormal(x, y); const r = new THREE.Mesh(geo(new THREE.TorusGeometry(.24, .04, 12, 40)), frame); r.position.set(x, y, zFront(x, y)).addScaledVector(n, .12); r.lookAt(r.position.clone().add(n)); g.add(r); }
+      const bridge = new THREE.Mesh(geo(new THREE.TorusGeometry(.17, .035, 10, 24, Math.PI)), frame); bridge.position.set(0, 3.12, zFront(0, 3.12) + .1); g.add(bridge);
+      return g;
+    },
+    "star-glasses": () => {
+      const g = new THREE.Group(); const frame = track(new THREE.MeshPhysicalMaterial({ color: "#ffd45e", roughness: .35, clearcoat: .8 })); const lens = track(new THREE.MeshPhysicalMaterial({ color: "#c9b6f2", transparent: true, opacity: .55, roughness: .1 }));
+      const star = new THREE.Shape(); for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? .13 : .3; const p = [Math.cos(a) * r, Math.sin(a) * r] as const; if (i) star.lineTo(...p); else star.moveTo(...p); } star.closePath();
+      const sg = geo(new THREE.ExtrudeGeometry(star, { depth: .05, bevelEnabled: true, bevelSize: .03, bevelThickness: .02, bevelSegments: 2 }));
+      for (const s of [-1, 1]) { const x = s * .59, y = 3.07, n = frontNormal(x, y); const m = new THREE.Mesh(sg, frame); m.position.set(x, y, zFront(x, y)).addScaledVector(n, .1); m.lookAt(m.position.clone().add(n)); g.add(m); const l = new THREE.Mesh(sg, lens); l.scale.setScalar(.7); l.position.copy(m.position).addScaledVector(n, .05); l.quaternion.copy(m.quaternion); g.add(l); }
+      return g;
+    },
+    "bow-tie": () => {
+      const g = new THREE.Group(); const m = felt("#8fb8ee");
+      for (const s of [-1, 1]) { const w = new THREE.Mesh(geo(new THREE.ConeGeometry(.2, .36, 4)), m); w.rotation.z = s * Math.PI / 2; w.position.x = s * .19; w.scale.set(1, 1, .45); g.add(w); }
+      const knot = new THREE.Mesh(geo(new THREE.SphereGeometry(.1, 14, 10)), felt("#fff3d6")); g.add(knot);
+      g.position.set(0, 2.5, zFront(0, 2.5) + .06); return g;
+    },
+    scarf: () => {
+      const g = new THREE.Group(); const m = felt("#ffb3c7");
+      const loop = new THREE.Mesh(geo(new THREE.TorusGeometry(1.36, .11, 14, 64)), m); loop.rotation.x = Math.PI / 2; loop.scale.set(1, BODY_Z * 1.01, 1); g.add(loop);
+      const tail = new THREE.Mesh(geo(new THREE.BoxGeometry(.28, .62, .1)), m); tail.position.set(.52, -.34, zFront(.52, 2.1) + .08); tail.rotation.z = .14; g.add(tail);
+      for (const y of [-.12, -.3, -.48]) { const stripe = new THREE.Mesh(geo(new THREE.BoxGeometry(.29, .06, .11)), felt("#fff3d6")); stripe.position.set(.52 + y * -.14, -.34 + y + .34, zFront(.52, 2.1) + .085); stripe.rotation.z = .14; g.add(stripe); }
+      g.position.y = 2.42; return g;
+    },
+  };
+  const worn: Partial<Record<keyof AmiOutfit, { id: string; obj: THREE.Object3D }>> = {};
+  function setOutfit(outfit: AmiOutfit) {
+    for (const slot of ["head", "face", "neck"] as const) {
+      const id = outfit[slot];
+      if (worn[slot]?.id === id) continue;
+      if (worn[slot]) { torso.remove(worn[slot]!.obj); delete worn[slot]; }
+      const build = id ? builders[id] : undefined;
+      if (id && build) { const obj = build(); obj.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; } }); torso.add(obj); worn[slot] = { id, obj }; kick(1.2); }
+    }
+  }
+
   return {
+    setOutfit,
     setState(next) {
       if (next === state) return;
       state = next;

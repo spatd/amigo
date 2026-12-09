@@ -1,14 +1,15 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { Wordmark } from "@/components/brand/wordmark";
 import { AmiMascot } from "@/components/kids/ami-mascot";
 import { Icon } from "@/components/ui/icons";
+import { signOut } from "@/lib/demo/parent-auth";
 import { useI18n } from "@/lib/i18n/provider";
 import type { MessageKey } from "@/lib/i18n/messages";
 
-const links: [MessageKey, string, string][] = [["pnav.overview", "/parent", "home"], ["pnav.children", "/parent/children", "people"], ["pnav.achievements", "/parent/achievements", "trophy"], ["pnav.rewards", "/parent/rewards", "gift"], ["pnav.observations", "/parent/observations", "note"], ["pnav.settings", "/parent/settings", "cog"]];
+const links: [MessageKey, string, string][] = [["pnav.overview", "/parent", "home"], ["pnav.children", "/parent/children", "people"], ["pnav.tasks", "/parent/tasks", "star"], ["pnav.rewards", "/parent/rewards", "gift"], ["pnav.history", "/parent/achievements", "trophy"], ["pnav.observations", "/parent/observations", "note"], ["pnav.settings", "/parent/settings", "cog"]];
 
 export function ParentNav() {
   const pathname = usePathname();
@@ -28,10 +29,16 @@ export function ParentNav() {
   </aside>;
 }
 
-export function ParentTopBar() {
+export function ParentTopBar({ name }: { name: string }) {
   const { t } = useI18n();
+  const router = useRouter();
   return <header className="flex items-center justify-between gap-3 border-b border-[var(--line)] bg-[var(--paper)]/80 px-6 py-4 backdrop-blur md:px-10">
     <span className="rounded-full bg-[var(--glow)] px-3 py-1 text-xs font-extrabold text-[var(--ink)]">{t("pnav.badge")}</span>
-    <div className="flex items-center gap-3"><Link href="/voices" className="hidden text-sm font-bold text-[var(--teal)] hover:underline sm:inline">{t("nav.voices")}</Link><span className="grid size-10 place-items-center rounded-full bg-[var(--lilac)] font-display text-base text-[var(--ink)]">J</span></div>
+    <div className="flex items-center gap-3">
+      <Link href="/voices" className="hidden text-sm font-bold text-[var(--teal)] hover:underline sm:inline">{t("nav.voices")}</Link>
+      <span className="hidden text-sm font-bold text-[var(--ink)] sm:inline">{name}</span>
+      <span className="grid size-10 place-items-center rounded-full bg-[var(--lilac)] font-display text-base text-[var(--ink)]">{name.trim().charAt(0).toUpperCase() || "?"}</span>
+      <button onClick={() => { signOut(); router.push("/login"); }} className="chip-3d rounded-full border-2 border-[var(--line)] bg-white px-3 py-1.5 text-sm font-bold">{t("auth.signOut")}</button>
+    </div>
   </header>;
 }

@@ -28,7 +28,7 @@ const STEPS: Partial<Record<Choice, Step>> = {
   "ch.like": { reply: "r.like", next: ["a.colors", "a.nature", "ch.later"], mood: "happy", move: "clap" },
 };
 // Each little idea opens a real stop on the Adventure Path.
-const ADVENTURE_STOP: Record<string, string> = { "a.snack": "choose-food", "a.hello": "want", "a.colors": "two-options", "a.nature": "walk" };
+const ADVENTURE_STOP: Record<string, string> = { "a.snack": "wash-hands", "a.hello": "brush-teeth", "a.colors": "tidy-room", "a.nature": "water-plant" };
 
 export function AmiCompanion({ childName }: { childName: string }) {
   const { t, locale } = useI18n();

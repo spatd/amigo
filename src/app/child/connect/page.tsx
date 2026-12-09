@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { AmiMascot } from "@/components/kids/ami-mascot";
 import { useAmiVoice } from "@/components/ami/use-ami-voice";
-import { readDemoFamily, updateDemoFamily } from "@/lib/demo/family-store";
+import { logActivity, readDemoFamily, updateDemoFamily } from "@/lib/demo/family-store";
 import { useI18n } from "@/lib/i18n/provider";
 
 export default function ChildConnectPage() {
@@ -27,6 +27,7 @@ export default function ChildConnectPage() {
     if (!child) { setError(true); setConnecting(false); voice.play("shake"); return; }
     voice.play("cheer");
     updateDemoFamily((current) => ({ ...current, activeChildId: child.id, children: current.children.map((item) => item.id === child.id ? { ...item, connected: true } : item) }));
+    logActivity({ childId: child.id, kind: "connected", coins: 0 });
     window.setTimeout(() => router.push("/child"), 900);
   }
 

@@ -1,6 +1,8 @@
-import type { MessageKey } from "@/lib/i18n/en";
+import type { enCoreKeys } from "@/lib/i18n/en";
+import { ruExtra } from "@/lib/i18n/ru-extra";
+import { ruPet } from "@/lib/i18n/ru-pet";
 
-export const ru: Record<MessageKey, string> = {
+const ruCore: Record<enCoreKeys, string> = {
   "common.language": "Язык",
   "common.close": "Закрыть",
   "common.demo": "демо",
@@ -282,7 +284,7 @@ export const ru: Record<MessageKey, string> = {
   "con.ready": "Ами уже ждёт, чтобы поздороваться!",
 
   "pov.badge": "Пространство семьи · демо",
-  "pov.welcome": "С возвращением, Джейми",
+  "pov.welcome": "С возвращением, {name}",
   "pov.lead": "Место, где можно подготовить следующий большой шаг ребёнка.",
   "pov.add": "Добавить ребёнка",
   "pov.newEyebrow": "Новое пространство",
@@ -394,3 +396,5 @@ export const ru: Record<MessageKey, string> = {
   "voices.sample.ru": "Привет! Я Ами. Давай сделаем один маленький шаг вместе.",
   "voices.sample.kk": "Сәлем! Мен Амимін. Бірге бір кішкентай қадам жасайық.",
 };
+
+export const ru = { ...ruCore, ...ruExtra, ...ruPet };

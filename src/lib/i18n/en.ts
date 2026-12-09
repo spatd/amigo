@@ -1,4 +1,7 @@
-export const en = {
+import { enExtra } from "@/lib/i18n/en-extra";
+import { enPet } from "@/lib/i18n/en-pet";
+
+const enCore = {
   "common.language": "Language",
   "common.close": "Close",
   "common.demo": "demo",
@@ -280,7 +283,7 @@ export const en = {
   "con.ready": "Ami is ready to say hello!",
 
   "pov.badge": "Your family space · demo",
-  "pov.welcome": "Welcome back, Jamie",
+  "pov.welcome": "Welcome back, {name}",
   "pov.lead": "A little place to make room for your child’s next big step.",
   "pov.add": "Add Child",
   "pov.newEyebrow": "New child space",
@@ -393,4 +396,6 @@ export const en = {
   "voices.sample.kk": "Сәлем! Мен Амимін. Бірге бір кішкентай қадам жасайық.",
 } as const;
 
+export const en = { ...enCore, ...enExtra, ...enPet };
 export type MessageKey = keyof typeof en;
+export type enCoreKeys = keyof typeof enCore;
