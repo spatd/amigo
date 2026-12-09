@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Prop, Task } from "@/lib/tasks/catalog";
 import { LESSON_AUDIO, LESSON_VIDEOS } from "@/lib/tasks/media";
+import { LESSON_FILMS, type FilmTiming } from "@/lib/tasks/films";
 import { Sticker } from "@/components/stickers/sticker";
 import { useI18n } from "@/lib/i18n/provider";
 import type { MessageKey } from "@/lib/i18n/messages";
@@ -66,7 +67,7 @@ type Props = {
  * with a child's voice reading them, a segmented progress bar and an on-screen
  * timer for timed steps.
  */
-export function TutorialPlayer({ task, color, onStepSpeak, onNarrating, onFinished }: Props) {
+function StepPlayer({ task, color, onStepSpeak, onNarrating, onFinished }: Props) {
   const { t, locale } = useI18n();
   const reduce = useReducedMotion() ?? false;
   const [step, setStep] = useState(0);
@@ -168,5 +169,70 @@ export function TutorialPlayer({ task, color, onStepSpeak, onNarrating, onFinish
       <button onClick={() => { if (ended) replay(); else setPlaying((p) => !p); }} aria-label={playing ? t("player.pause") : t("player.play")} className="btn-3d btn-teal grid size-12 shrink-0 place-items-center rounded-full text-lg">{playing ? "❚❚" : "▶"}</button>
       <button onClick={() => go(step + 1)} disabled={step === total - 1} aria-label={t("player.next")} className="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--mint-wash)] text-lg font-black disabled:opacity-40 active:scale-95">›</button>
     </figcaption>
+  </figure>;
+}
+
+/**
+ * How-to lesson: the full animated film (Ami's clip, animated step cards, the
+ * child voice) when one is rendered for this language, otherwise the step player.
+ */
+export function TutorialPlayer(props: Props) {
+  const { locale } = useI18n();
+  const film = LESSON_FILMS[locale]?.[props.task.id];
+  return film ? <LessonFilm {...props} film={film} src={`/lessons/films/${locale}/${props.task.id}.mp4`} /> : <StepPlayer {...props} />;
+}
+
+function LessonFilm({ task, film, src, onNarrating, onFinished }: Props & { film: FilmTiming; src: string }) {
+  const { t } = useI18n();
+  const ref = useRef<HTMLVideoElement>(null);
+  const [now, setNow] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const talking = useRef(false);
+  const cb = useRef({ onNarrating, onFinished });
+  cb.current = { onNarrating, onFinished };
+  const total = film.steps.length;
+  const step = Math.max(0, film.steps.reduce((acc, s, i) => (now >= s - .05 ? i : acc), -1));
+
+  useEffect(() => {
+    const v = ref.current;
+    if (!v) return;
+    v.play().catch(() => setPlaying(false));
+    return () => { if (talking.current) cb.current.onNarrating?.(false); };
+  }, [src]);
+
+  function onTime() {
+    const v = ref.current; if (!v) return;
+    const tNow = v.currentTime;
+    setNow(tNow);
+    // Ami's mouth moves while the narration in the film is speaking
+    const speaking = !v.paused && film.voice.some(([a, b]) => tNow >= a && tNow <= b);
+    if (speaking !== talking.current) { talking.current = speaking; cb.current.onNarrating?.(speaking); }
+  }
+  const seek = (i: number) => { const v = ref.current; if (!v) return; v.currentTime = film.steps[Math.max(0, Math.min(total - 1, i))] + .01; void v.play(); };
+
+  return <figure className="overflow-hidden rounded-[26px] bg-white shadow-[0_14px_30px_-18px_rgba(20,60,62,.4)]" aria-label={t("player.label")}>
+    <div className="relative aspect-video w-full bg-[#cfeee0]">
+      <video ref={ref} src={src} poster={`/lessons/${task.id}.webp`} playsInline preload="auto" className="absolute inset-0 size-full object-cover"
+        onTimeUpdate={onTime} onPlay={() => setPlaying(true)} onPause={() => { setPlaying(false); onTime(); }} onEnded={() => { setPlaying(false); cb.current.onFinished?.(); }}
+        onClick={() => { const v = ref.current; if (v) { if (v.paused) void v.play(); else v.pause(); } }} />
+      {!playing && <button onClick={() => void ref.current?.play()} aria-label={t("player.play")} className="absolute inset-0 grid place-items-center bg-[#143c3e]/20"><span className="btn-3d btn-white grid size-20 place-items-center rounded-full text-3xl">▶</span></button>}
+    </div>
+    <figcaption className="flex items-center gap-2 p-3 sm:gap-3 sm:p-4">
+      <button onClick={() => seek(step - 1)} disabled={step === 0} aria-label={t("player.prev")} className="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--mint-wash)] text-lg font-black disabled:opacity-40 active:scale-95">‹</button>
+      <div className="flex min-w-0 flex-1 gap-1.5" role="group" aria-label={t("player.label")}>
+        {film.steps.map((s, i) => {
+          const end = film.ends[i];
+          const pct = Math.max(0, Math.min(1, (now - s) / (end - s)));
+          return <button key={i} onClick={() => seek(i)} aria-label={t("player.step", { n: i + 1, total })} aria-current={i === step ? "step" : undefined}
+            className="group relative h-11 min-w-0 flex-1 overflow-hidden rounded-[14px] bg-[#eef3ef] text-xs font-black text-[var(--ink-soft)]">
+            <span className="absolute inset-y-0 left-0 bg-[var(--glow)]" style={{ width: `${pct * 100}%` }} />
+            <span className="relative">{i + 1}</span>
+          </button>;
+        })}
+      </div>
+      <button onClick={() => { const v = ref.current; if (v) { if (v.paused) void v.play(); else v.pause(); } }} aria-label={playing ? t("player.pause") : t("player.play")} className="btn-3d btn-teal grid size-12 shrink-0 place-items-center rounded-full text-lg">{playing ? "❚❚" : "▶"}</button>
+      <button onClick={() => seek(step + 1)} disabled={step === total - 1} aria-label={t("player.next")} className="grid size-11 shrink-0 place-items-center rounded-full bg-[var(--mint-wash)] text-lg font-black disabled:opacity-40 active:scale-95">›</button>
+    </figcaption>
+    <p className="sr-only" aria-live="polite">{t(`task.${task.id}.${step + 1}` as MessageKey)}</p>
   </figure>;
 }
