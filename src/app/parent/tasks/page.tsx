@@ -72,7 +72,7 @@ export default function ParentTasksPage() {
         <button className="btn-3d btn-teal rounded-full px-6 py-3">{t("ptask.save")}</button>
       </form>
       {custom.length === 0 ? <p className="mt-4 text-sm text-[#718078]">{t("ptask.none")}</p> :
-        <ul className="mt-4 grid gap-3 sm:grid-cols-2"><AnimatePresence initial={false}>{custom.map((c) => <motion.li key={c.id} layout initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .9 }} className="flex items-center gap-3 rounded-[20px] border border-[var(--line)] bg-white p-3">
+        <ul className="mt-4 grid gap-3 sm:grid-cols-2"><AnimatePresence initial={false}>{custom.map((c) => <motion.li key={c.id} layout initial={{ opacity: 0, scale: .96 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: .9 }} className="flex flex-wrap items-center gap-3 rounded-[20px] border border-[var(--line)] bg-white p-3 sm:flex-nowrap">
           <Sticker id={c.sticker} size={48} />
           <p className="min-w-0 flex-1 truncate font-bold">{c.title}</p>
           <Stepper value={c.coins} onChange={(n) => setCustomCoins(c.id, n)} label={t("ptask.coins")} />
@@ -89,7 +89,7 @@ export default function ParentTasksPage() {
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">{u.tasks.map((task) => {
           const custom = family.taskCoins?.[task.id];
           const value = custom ?? task.coins;
-          return <li key={task.id} className="flex items-center gap-3 rounded-[18px] bg-[#f7f8f3] p-2.5">
+          return <li key={task.id} className="flex flex-wrap items-center gap-3 rounded-[18px] bg-[#f7f8f3] p-2.5 sm:flex-nowrap">
             <Sticker id={task.id} size={40} />
             <p className="min-w-0 flex-1 text-sm font-bold leading-snug">{t(`task.${task.id}` as MessageKey)}<span className="block text-xs font-semibold text-[#87928b]">{t("ptask.perDay")}{custom !== undefined && <> · <button onClick={() => setLesson(task.id, null)} className="underline">{t("ptask.reset")} ({task.coins})</button></>}</span></p>
             <Stepper value={value} onChange={(n) => setLesson(task.id, n)} label={t("ptask.coins")} />

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AmiCoin } from "@/components/coins/ami-coin";
 import { CountUp } from "@/components/ui/count-up";
+import { coinClink, coinShower } from "@/lib/sfx";
 
 const FLY = "ami-coins-fly";
 const BUMP = "ami-wallet-bump";
@@ -28,10 +29,12 @@ export function CoinFlyLayer() {
       const { x, y, amount } = (e as CustomEvent<FlyDetail>).detail;
       const target = document.getElementById("ami-wallet")?.getBoundingClientRect();
       const tx = target ? target.left + 22 : window.innerWidth - 60, ty = target ? target.top + target.height / 2 : 30;
-      if (reduce) { window.dispatchEvent(new CustomEvent(BUMP, { detail: amount })); return; }
+      if (reduce) { coinShower(3); window.dispatchEvent(new CustomEvent(BUMP, { detail: amount })); return; }
       const n = Math.min(10, Math.max(4, amount));
       const batch = Array.from({ length: n }, (_, i) => ({ id: ++id, x: x + (Math.random() - .5) * 60, y: y + (Math.random() - .5) * 40, tx, ty, delay: i * .07 }));
       setFlights((f) => [...f, ...batch]);
+      // a clink as each coin lands in the wallet
+      batch.forEach((_, i) => window.setTimeout(() => coinClink(), 820 + i * 70));
       window.setTimeout(() => window.dispatchEvent(new CustomEvent(BUMP, { detail: amount })), 900 + n * 70);
       window.setTimeout(() => setFlights((f) => f.filter((fl) => !batch.includes(fl))), 1400 + n * 70);
     };

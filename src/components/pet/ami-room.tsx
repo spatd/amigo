@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { AmiMascot } from "@/components/kids/ami-mascot";
 import { Celebration } from "@/components/ami/celebration";
 import { useAmiVoice } from "@/components/ami/use-ami-voice";
+import { pop, successChime } from "@/lib/sfx";
 import { Sticker } from "@/components/stickers/sticker";
 import { AmiCoin } from "@/components/coins/ami-coin";
 import { usePet } from "@/components/pet/use-pet";
@@ -24,7 +25,7 @@ function NeedRing({ need, value }: { need: Need; value: number }) {
   const r = 25, len = 2 * Math.PI * r;
   const color = value > 60 ? "#56c39a" : value > 30 ? "#f2b940" : "#ef7d6b";
   return <div className="flex flex-col items-center gap-1" title={`${t(`pet.need.${need}` as MessageKey)}: ${Math.round(value)}%`}>
-    <div className="relative grid size-[60px] place-items-center">
+    <div className="relative grid size-[52px] place-items-center sm:size-[60px]">
       <svg viewBox="0 0 60 60" className="absolute inset-0 -rotate-90" aria-hidden="true"><circle cx="30" cy="30" r={r} fill="white" stroke="rgba(20,60,62,.08)" strokeWidth="6" /><motion.circle cx="30" cy="30" r={r} fill="none" stroke={color} strokeWidth="6" strokeLinecap="round" strokeDasharray={len} animate={{ strokeDashoffset: len * (1 - value / 100) }} transition={{ type: "spring", stiffness: 120, damping: 20 }} /></svg>
       <motion.span animate={value < 30 ? { scale: [1, 1.12, 1] } : { scale: 1 }} transition={{ duration: 1.2, repeat: value < 30 ? Infinity : 0 }}><Sticker id={NEED_STICKER[need]} size={32} /></motion.span>
     </div>
@@ -85,6 +86,7 @@ export function AmiRoom() {
     setFlying({ id: Date.now(), food: foodId, from: el.getBoundingClientRect() });
     window.setTimeout(() => {
       if (feedPet(child.id, foodId)) {
+        pop();
         voice.play("nod");
         say((foodById(foodId)?.joy ?? 0) > 8 ? "pet.say.yummyTreat" : "pet.say.yummy");
         setHearts((h) => h + 1);
@@ -101,7 +103,7 @@ export function AmiRoom() {
     window.setTimeout(() => setBubbles((b) => b.filter((x) => x.id !== id)), 1400);
     const next = washing + 1;
     setWashing(next);
-    if (next >= 22) { carePet(child.id, "wash"); setWashing(0); voice.play("twirl"); say("pet.say.washed"); setBurst((n) => n + 1); }
+    if (next >= 22) { carePet(child.id, "wash"); setWashing(0); successChime(); voice.play("twirl"); say("pet.say.washed"); setBurst((n) => n + 1); }
   }
 
   function tapAmi() {
@@ -139,13 +141,13 @@ export function AmiRoom() {
 
       {/* needs */}
       <div className="relative z-10 p-3 sm:p-4">
-        <div className="mx-auto flex w-fit flex-wrap justify-center gap-3 rounded-[26px] bg-white/75 px-4 py-2.5 shadow-[0_8px_20px_-14px_rgba(20,60,62,.5)] backdrop-blur sm:mx-0 sm:gap-4">
+        <div className="mx-auto flex w-fit max-w-full flex-wrap justify-center gap-2 rounded-[26px] bg-white/75 px-4 py-2.5 shadow-[0_8px_20px_-14px_rgba(20,60,62,.5)] backdrop-blur sm:mx-0 sm:gap-4">
           {NEEDS.map((n) => <NeedRing key={n} need={n} value={stats[n]} />)}
         </div>
       </div>
 
       {/* Ami */}
-      <div className="relative z-[5] mx-auto -mt-4 h-[380px] w-full max-w-[460px] sm:h-[440px]">
+      <div className="relative z-[5] mx-auto -mt-4 h-[330px] w-full max-w-[460px] sm:h-[440px]">
         <AmiMascot size="large" className="!h-full !w-full" interactive={!washing} onTap={tapAmi} cue={voice.cue} talking={voice.talking || mic === "play"} utterance={voice.utterance} outfit={outfit} headroom={.5} shadowColor={sleeping ? "#151a3a" : "#8a7a64"} />
         <Celebration burst={burst} />
         {/* speech bubble */}
@@ -163,10 +165,10 @@ export function AmiRoom() {
     </section>
 
     {/* action dock */}
-    <nav aria-label={t("pet.actions")} className="grid grid-cols-5 gap-2 rounded-[28px] bg-white p-2 shadow-[var(--kids-shadow)] sm:gap-3 sm:p-3">
+    <nav aria-label={t("pet.actions")} className="grid grid-cols-5 gap-1 rounded-[28px] bg-white p-1.5 sm:gap-2 sm:p-2 shadow-[var(--kids-shadow)] sm:gap-3 sm:p-3">
       {actions.map((a) => <motion.button key={a.id} onClick={a.on} disabled={a.disabled} whileTap={{ scale: .9, y: 3 }} aria-pressed={a.active}
-        className={`flex flex-col items-center gap-1 rounded-[20px] px-1 py-2 text-xs font-extrabold transition-colors disabled:opacity-40 sm:text-sm ${a.active ? "bg-[var(--glow)] shadow-[inset_0_-4px_0_var(--glow-lip)]" : "bg-[#f4f7f2] hover:bg-[#eaf3ee]"}`}>
-        <Sticker id={a.sticker} size={40} /><span>{t(a.label)}</span>
+        className={`flex min-w-0 flex-col items-center gap-1 rounded-[18px] px-0.5 py-2 text-[10.5px] font-extrabold leading-tight transition-colors disabled:opacity-40 sm:rounded-[20px] sm:px-1 sm:text-sm ${a.active ? "bg-[var(--glow)] shadow-[inset_0_-4px_0_var(--glow-lip)]" : "bg-[#f4f7f2] hover:bg-[#eaf3ee]"}`}>
+        <Sticker id={a.sticker} size={40} className="!size-8 sm:!size-10" /><span className="max-w-full break-words text-center">{t(a.label)}</span>
       </motion.button>)}
     </nav>
 
@@ -198,7 +200,7 @@ export function AmiRoom() {
         })}</div> : <p className="text-[var(--ink-soft)]">{t("pet.wardrobeEmpty")}</p>}
         <Link href="/child/rewards?tab=ami" className="btn-3d btn-glow mt-4 inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm"><AmiCoin size={20} />{t("pet.buyClothes")}</Link>
       </Drawer>}
-      {panel === "game" && <StarGame key="game" onDone={(score) => { setPanel(null); carePet(child.id, "play"); setBurst((n) => n + 1); voice.play("dance"); say(score >= 8 ? "pet.say.gameGreat" : "pet.say.gameDone"); }} onClose={() => setPanel(null)} />}
+      {panel === "game" && <StarGame key="game" onDone={(score) => { setPanel(null); carePet(child.id, "play"); successChime(); setBurst((n) => n + 1); voice.play("dance"); say(score >= 8 ? "pet.say.gameGreat" : "pet.say.gameDone"); }} onClose={() => setPanel(null)} />}
     </AnimatePresence>
   </div>;
 }

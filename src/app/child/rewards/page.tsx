@@ -10,6 +10,7 @@ import { CountUp } from "@/components/ui/count-up";
 import { Sticker } from "@/components/stickers/sticker";
 import { useDemoFamily } from "@/components/demo/use-demo-family";
 import { useAmiVoice } from "@/components/ami/use-ami-voice";
+import { coinClink, coinShower, pop, successChime } from "@/lib/sfx";
 import { buyCosmetic, buyFood, equipCosmetic, requestReward, type FamilyReward } from "@/lib/demo/family-store";
 import { COSMETICS, FOODS, type Cosmetic } from "@/lib/pet/catalog";
 import { useI18n } from "@/lib/i18n/provider";
@@ -46,26 +47,26 @@ export default function ChildRewardsPage() {
   function ask(reward: FamilyReward) {
     if (!child) return;
     if (requestReward(child.id, reward)) {
-      setSent(reward.id); setBurst((b) => b + 1); voice.play("dance"); voice.say(t("shop.asked"));
+      setSent(reward.id); coinShower(4); setBurst((b) => b + 1); voice.play("dance"); voice.say(t("shop.asked"));
       window.setTimeout(() => setSent(null), 3500);
     }
   }
-  function getFood(id: string) { if (child && buyFood(child.id, id)) { flash(id); voice.play("nod"); setBurst((b) => b + 1); } }
+  function getFood(id: string) { if (child && buyFood(child.id, id)) { flash(id); coinClink(); pop(); voice.play("nod"); setBurst((b) => b + 1); } }
   function getCosmetic(c: Cosmetic) {
     if (!child) return;
     if (owned.includes(c.id)) { equipCosmetic(child.id, c.slot, equipped[c.slot] === c.id ? null : c.id); voice.play("twirl"); return; }
-    if (buyCosmetic(child.id, c.id)) { flash(c.id); setTryOn(null); voice.play("cheer"); voice.say(t("pet.say.dressed")); setBurst((b) => b + 1); }
+    if (buyCosmetic(child.id, c.id)) { flash(c.id); coinShower(2); successChime(); setTryOn(null); voice.play("cheer"); voice.say(t("pet.say.dressed")); setBurst((b) => b + 1); }
   }
 
   return <div className="pb-4">
     {/* hero: the coin jar and balance */}
     <section className="grain relative overflow-hidden rounded-[34px] bg-[linear-gradient(135deg,#fff3d1,#ffe3b0)] px-6 py-6 sm:px-8">
       <div className="relative z-10 flex flex-wrap items-center gap-5">
-        <motion.div animate={reduce ? undefined : { y: [0, -8, 0], rotate: [-2, 2, -2] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}><Sticker id="coin-jar" size={120} /></motion.div>
+        <motion.div animate={reduce ? undefined : { y: [0, -8, 0], rotate: [-2, 2, -2] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}><Sticker id="coin-jar" size={120} className="!size-20 sm:!size-[120px]" /></motion.div>
         <div className="min-w-0 flex-1">
           <h1 className="text-3xl sm:text-4xl">{t("shop.title")}</h1>
           <p className="mt-1 max-w-md text-[#756747]">{t("shop.lead2")}</p>
-          <div className="mt-4 inline-flex items-center gap-3 rounded-full bg-white py-2 pl-2 pr-5 text-2xl font-extrabold text-[#554728] shadow-sm"><AmiCoin size={40} spin /><span className="text-sm font-bold text-[#8a7546]">{t("shop.balance")}</span><CountUp to={child.coins} /> <span className="text-sm">{t("coin.name")}</span></div>
+          <div className="mt-4 inline-flex max-w-full flex-wrap items-center gap-2 rounded-full bg-white py-2 pl-2 pr-4 text-xl font-extrabold sm:gap-3 sm:pr-5 sm:text-2xl text-[#554728] shadow-sm"><AmiCoin size={40} spin /><span className="text-sm font-bold text-[#8a7546]">{t("shop.balance")}</span><CountUp to={child.coins} /> <span className="text-sm">{t("coin.name")}</span></div>
         </div>
       </div>
       <Celebration burst={burst} />

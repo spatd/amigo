@@ -9,6 +9,7 @@ import { useAmiVoice } from "@/components/ami/use-ami-voice";
 import { Celebration } from "@/components/ami/celebration";
 import { AmiCoin, CoinAmount } from "@/components/coins/ami-coin";
 import { emitCoins } from "@/components/coins/coin-fly";
+import { successChime } from "@/lib/sfx";
 import { TutorialPlayer } from "@/components/tasks/tutorial-player";
 import { Sticker } from "@/components/stickers/sticker";
 import { FamilyTasks } from "@/components/tasks/family-tasks";
@@ -66,7 +67,8 @@ export default function ChildAdventuresPage() {
     setJustDone(earned ? task.id : null);
     setToast({ key: earned ? "task.earned" : "task.doneToday", n: earned, bonus: unitNowDone && earned > 0 });
     voice.play(unitNowDone ? "twirl" : earned ? "clap" : "nod");
-    voice.say(earned ? t("task.earned", { n: earned }) : t("task.doneToday"));
+    // finishing a task sounds like a win and the coins clink in; Ami only speaks when nothing was earned
+    if (earned) successChime(); else voice.say(t("task.doneToday"));
     if (earned) setBurst((b) => b + 1);
     setActive(null);
     window.setTimeout(() => setToast(null), 4800);
@@ -79,7 +81,7 @@ export default function ChildAdventuresPage() {
       <div className="mt-5 max-w-md"><div className="progress-track bg-white/25"><motion.div className="progress-fill" initial={{ width: 0 }} animate={{ width: `${Math.max(4, (doneCount / total) * 100)}%` }} transition={{ duration: 1, ease: [.2, .8, .3, 1] }} /></div><p className="mt-2 text-sm font-extrabold text-white/85">{t("road.count", { done: doneCount, total })}</p></div>
     </header>
 
-    <FamilyTasks child={child} family={family} onClaim={() => { voice.play("clap"); voice.sayLine("ftask.sent", t("ftask.sent")); setBurst((b) => b + 1); }} />
+    <FamilyTasks child={child} family={family} onClaim={() => { successChime(); voice.play("clap"); voice.sayLine("ftask.sent", t("ftask.sent")); setBurst((b) => b + 1); }} />
 
     <div className="mt-8 space-y-10">
       {UNITS.map((unit, ui) => <UnitPath key={unit.id} unit={unit} index={ui} child={child} coinsOf={coinsOf} nextId={nextId} justDone={justDone} onOpen={(task) => { setActive({ task, unit }); voice.play("point"); }} voice={voice} burst={burst} />)}
@@ -135,7 +137,7 @@ function UnitPath({ unit, index, child, coinsOf, nextId, justDone, onOpen, voice
         return <Fragment key={task.id}>
           <motion.div className="absolute" style={{ left: `${(p.x / 400) * 100}%`, top: p.y - 40 }} initial={reduce ? false : { scale: .5, opacity: 0 }} whileInView={{ scale: 1, opacity: 1 }} viewport={{ once: true, amount: .8 }} transition={{ type: "spring", stiffness: 380, damping: 18, delay: i * .05 }}>
             <div className="relative -translate-x-1/2">
-              {isNext && <motion.span className="absolute -top-11 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-xl border-2 border-[var(--line)] bg-white px-3 py-1 text-sm font-black uppercase tracking-wide text-[var(--studio-deep)] shadow-[0_3px_0_var(--line)]" animate={reduce ? undefined : { y: [0, -6, 0] }} transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}>{t("road.start")}</motion.span>}
+              {isNext && <motion.button type="button" onClick={() => onOpen(task)} className="absolute -top-12 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-xl border-2 border-[var(--line)] bg-white px-4 py-1.5 text-sm font-black uppercase tracking-wide text-[var(--studio-deep)] shadow-[0_3px_0_var(--line)] active:translate-y-[2px] active:shadow-none" animate={reduce ? undefined : { y: [0, -6, 0] }} transition={{ duration: 1.4, repeat: Infinity, ease: "easeInOut" }}>{t("road.start")} ▸</motion.button>}
               {isNext && <span aria-hidden="true" className="pulse-ring absolute inset-0 rounded-full text-[var(--studio)]" />}
               <motion.button onClick={() => onOpen(task)} aria-label={`${t(`task.${task.id}` as MessageKey)}${today ? ` · ${t("road.todayDone")}` : ""}`}
                 className="relative grid size-20 place-items-center rounded-full text-3xl transition-[filter] hover:brightness-105"
@@ -145,7 +147,7 @@ function UnitPath({ unit, index, child, coinsOf, nextId, justDone, onOpen, voice
                 {today ? <svg viewBox="0 0 24 24" className="size-9 text-[#7a5d12]" fill="currentColor" aria-hidden="true"><path d="M12 2.8l2.7 5.7 6.2.8-4.6 4.3 1.2 6.2L12 16.7l-5.5 3.1 1.2-6.2-4.6-4.3 6.2-.8z" /></svg> : <Sticker id={task.id} size={52} />}
                 <span className="absolute -bottom-2 -right-3"><CoinAmount amount={coinsOf(task)} className="!px-1.5 !py-0.5 text-[11px] shadow-sm" /></span>
               </motion.button>
-              <p className="absolute left-1/2 top-[96px] w-36 -translate-x-1/2 text-center text-[13px] font-extrabold leading-tight text-[var(--ink)]">{t(`task.${task.id}` as MessageKey)}</p>
+              <button type="button" onClick={() => onOpen(task)} className="absolute left-1/2 top-[96px] w-36 -translate-x-1/2 text-center text-[13px] font-extrabold leading-tight text-[var(--ink)]">{t(`task.${task.id}` as MessageKey)}</button>
             </div>
           </motion.div>
           {isNext && <AmiBeside x={p.x} y={p.y} voice={voice} burst={burst} />}

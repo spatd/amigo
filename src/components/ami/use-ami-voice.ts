@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { AmiUtterance } from "@/components/ami/ami-3d";
 import type { AmiAction, AmiCue } from "@/components/ami/actions";
 import { useI18n } from "@/lib/i18n/provider";
-import { AMI_LINES } from "@/lib/ami/lines";
+import { AMI_LINES, lineForText } from "@/lib/ami/lines";
 import { prepareVoice, setVoiceEnabled, speakSoftly, stopSpeaking, voiceEnabled, voiceSupported } from "@/lib/ami/voice";
 
 /**
@@ -32,23 +32,29 @@ export function useAmiVoice() {
 
   useEffect(() => { stopSpeaking(); stopClip(); setTalking(false); }, [speechLang, stopClip]);
 
-  const say = useCallback((text: string) => {
+  const speak = useCallback((text: string) => {
     stopClip();
     const spoken = speakSoftly(text, { onStart: () => setTalking(true), onEnd: () => setTalking(false) }, speechLang);
     if (!spoken) setUtterance({ id: ++id.current, text });
   }, [speechLang, stopClip]);
 
-  /** Say a dictionary line: the recorded clip when there is one, otherwise `text` with the browser voice. */
+  /** Say a dictionary line: Ami's recorded voice when there is a clip, otherwise `text` with the browser voice. */
   const sayLine = useCallback((key: string, text: string) => {
-    if (!AMI_LINES[locale]?.has(key) || !voiceEnabled()) { say(text); return; }
+    if (!(key in (AMI_LINES[locale] ?? {})) || !voiceEnabled()) { speak(text); return; }
     stopSpeaking(); stopClip();
     const audio = new Audio(`/voice/${locale}/${key}.mp3`);
     clip.current = audio;
     audio.onplay = () => setTalking(true);
     audio.onended = audio.onpause = () => { setTalking(false); if (clip.current === audio) clip.current = null; };
-    audio.onerror = () => { setTalking(false); say(text); };
+    audio.onerror = () => { setTalking(false); speak(text); };
     audio.play().catch(() => setUtterance({ id: ++id.current, text }));
-  }, [locale, say, stopClip]);
+  }, [locale, speak, stopClip]);
+
+  /** Say any text: a recorded line with the same words plays in Ami's own voice. */
+  const say = useCallback((text: string) => {
+    const key = lineForText(locale, text);
+    if (key) sayLine(key, text); else speak(text);
+  }, [locale, sayLine, speak]);
 
   const play = useCallback((name: AmiAction) => setCue({ id: ++id.current, name }), []);
 

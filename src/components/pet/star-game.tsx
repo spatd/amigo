@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Sticker } from "@/components/stickers/sticker";
 import { useI18n } from "@/lib/i18n/provider";
+import { pop } from "@/lib/sfx";
 
 type Star = { id: number; x: number; dur: number; kind: "star" | "apple" | "cupcake" };
 const ROUND = 20;
@@ -36,6 +37,7 @@ export function StarGame({ onDone, onClose }: { onDone: (score: number) => void;
     setPops((p) => [...p, { id: s.id, x: e.clientX - box.left, y: e.clientY - box.top }]);
     window.setTimeout(() => setPops((p) => p.filter((x) => x.id !== s.id)), 700);
     setStars((all) => all.filter((x) => x.id !== s.id));
+    pop();
     scoreRef.current += 1;
     setScore(scoreRef.current);
   };

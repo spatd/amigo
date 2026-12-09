@@ -23,7 +23,7 @@ export default function ChildHomePage() {
   return <div className="space-y-5 pb-3">
     <motion.h1 className="sr-only">{t("pet.title", { name: child.name })}</motion.h1>
     <div className="grid gap-5 lg:grid-cols-[1fr_300px]">
-      <AmiRoom />
+      <div className="min-w-0"><AmiRoom /></div>
       <aside className="space-y-4">
         <motion.div {...card(0)}><Link href="/child/adventures" className="group kids-surface flex items-center gap-4 rounded-[28px] bg-[#fff0d1] p-5">
           <Sticker id="unit-ready" size={64} className="transition-transform group-hover:-rotate-6 group-hover:scale-110" />
